@@ -1,6 +1,7 @@
 """End-to-end runner test with the seasonal naive on synthetic data."""
 
 import numpy as np
+import pytest
 import pandas as pd
 import yaml
 
@@ -60,11 +61,23 @@ def test_law_residual_follows_linear_trend():
 
 
 def test_law_prior_and_covariate_hybrids_run(tmp_path):
+    rows = []
+    for cell, slope in [("B0005", -0.0030), ("B0006", -0.0034), ("B0007", -0.0032)]:   # same temperature
+        y = 2.0 + slope * np.arange(80)
+        rows.append(pd.DataFrame({"item_id": cell, "cycle": np.arange(1, 81), "target": y,
+                                  "ambient_temperature": 24}))
+    data = tmp_path / "cells.parquet"
+    pd.concat(rows).to_parquet(data)
+
     y = 2.0 - 0.01 * np.arange(60)
     s = Series("B0005#w0", y, season_length=1)
-    prior = get_model("law_prior_residual", base={"name": "seasonal_naive"})
+    prior = get_model("law_prior_residual", base={"name": "seasonal_naive"}, data=str(data))
     (q,) = prior.predict([s], 5, QUANTILE_LEVELS)
     assert q.shape == (5, len(QUANTILE_LEVELS)) and np.isfinite(q).all()
+    # the slope is the mean of the OTHER cells (B0006, B0007), not the series' own slope
+    med = q[:, QUANTILE_LEVELS.index(0.5)]
+    assert np.mean(np.diff(med)) == pytest.approx(-0.0033, abs=3e-4)
+
     cov = get_model("law_covariate", base={"name": "seasonal_naive"}, law="linear")
     (q,) = cov.predict([s], 5, QUANTILE_LEVELS)
     assert q.shape == (5, len(QUANTILE_LEVELS)) and cov.name == "seasonal_naive+cov-linear"
