@@ -1,0 +1,18 @@
+# NASA Li-ion battery aging (PCoE), discharge capacity (Ah) per discharge cycle.
+# Prepared by scripts/prepare_battery.py from a Kaggle mirror of the NASA files (not redistributed).
+# 7 cells: B0005, B0006, B0007, B0018 (24 C) and B0042-B0044 (22 C).
+name: battery_nasa
+path: data/processed/battery_nasa.parquet
+freq: 1D              # fictitious: the time axis is the discharge cycle number
+columns:
+  item_id: item_id
+  timestamp: timestamp
+  target: target
+past_covariates: []
+known_covariates: []
+
+# Public NASA data; may be present in some pre-training corpora. To be checked.
+leakage:
+  chronos2: unknown
+  granite_patchtst_fm: unknown
+  timestral: unknown

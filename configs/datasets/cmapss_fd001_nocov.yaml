@@ -1,0 +1,15 @@
+# Same data as cmapss_fd001 but WITHOUT covariates: isolates the effect of covariates
+# (Granite PatchTST-FM does not use them; Chronos-2 and Timestral do).
+name: cmapss_fd001_nocov
+path: data/processed/cmapss_fd001.parquet
+freq: 1h
+columns:
+  item_id: item_id
+  timestamp: timestamp
+  target: s11
+past_covariates: []
+known_covariates: []
+leakage:
+  chronos2: unknown
+  granite_patchtst_fm: unknown
+  timestral: unknown

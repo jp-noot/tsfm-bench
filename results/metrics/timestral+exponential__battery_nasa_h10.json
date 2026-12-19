@@ -1,0 +1,11 @@
+{
+  "model": "timestral+exponential",
+  "task": "battery_nasa_h10",
+  "dataset": "battery_nasa",
+  "mase": 1.7656014306740653,
+  "wql": 0.009923305663481605,
+  "coverage80": 0.85,
+  "n_windows": 28,
+  "horizon": 10,
+  "runtime_s": 0.6742702249903232
+}

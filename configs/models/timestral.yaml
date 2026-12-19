@@ -1,0 +1,3 @@
+name: timestral
+variant: 123M      # 5M, 28M, 123M or 209M
+device: cpu

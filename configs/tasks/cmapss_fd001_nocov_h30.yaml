@@ -1,0 +1,6 @@
+name: cmapss_fd001_nocov_h30
+dataset: configs/datasets/cmapss_fd001_nocov.yaml
+horizon: 30
+context_length: 512
+n_windows: 2
+season_length: 1

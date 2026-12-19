@@ -1,0 +1,11 @@
+{
+  "model": "chronos2",
+  "task": "cmapss_fd001_h30",
+  "dataset": "cmapss_fd001",
+  "mase": 0.9757375253178608,
+  "wql": 0.0018106928954314727,
+  "coverage80": 0.7005,
+  "n_windows": 200,
+  "horizon": 30,
+  "runtime_s": 58.323756847996265
+}

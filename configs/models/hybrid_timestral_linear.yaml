@@ -1,0 +1,7 @@
+# Degradation law (linear) for the trend + timestral for the residual
+name: law_residual
+law: linear
+base:
+  name: timestral
+  variant: 123M      # 5M, 28M, 123M or 209M
+  device: cpu

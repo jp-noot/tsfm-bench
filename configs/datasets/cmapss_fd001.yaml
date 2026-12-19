@@ -1,0 +1,19 @@
+# NASA C-MAPSS, FD001 subset (see scripts/prepare_cmapss.py).
+# Choice to revisit: the target is sensor s11; the other varying sensors and the
+# operating settings are PAST covariates (their future values are not known in practice).
+# Constant sensors of the subset are excluded.
+name: cmapss_fd001
+path: data/processed/cmapss_fd001.parquet
+freq: 1h              # fictitious: the time axis is the cycle number
+columns:
+  item_id: item_id
+  timestamp: timestamp
+  target: s11
+past_covariates: [op1, op2, s2, s3, s4, s7, s8, s9, s12, s13, s14, s15, s17, s20, s21]
+known_covariates: []
+
+# Public NASA data. Present in some pre-training corpora? To be checked.
+leakage:
+  chronos2: unknown
+  granite_patchtst_fm: unknown
+  timestral: unknown

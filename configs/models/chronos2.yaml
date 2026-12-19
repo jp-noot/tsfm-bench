@@ -1,0 +1,3 @@
+name: chronos2
+variant: base      # base (120M) or small (28M)
+device: cpu

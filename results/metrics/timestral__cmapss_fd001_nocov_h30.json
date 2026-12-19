@@ -1,0 +1,11 @@
+{
+  "model": "timestral",
+  "task": "cmapss_fd001_nocov_h30",
+  "dataset": "cmapss_fd001_nocov",
+  "mase": 1.3325795752923966,
+  "wql": 0.002486913867631455,
+  "coverage80": 0.604,
+  "n_windows": 200,
+  "horizon": 30,
+  "runtime_s": 5.760490001004655
+}

@@ -1,0 +1,11 @@
+{
+  "model": "seasonal_naive",
+  "task": "cmapss_fd001_nocov_h30",
+  "dataset": "cmapss_fd001_nocov",
+  "mase": 1.5641535119405692,
+  "wql": 0.002957215959191376,
+  "coverage80": 0.5851666666666666,
+  "n_windows": 200,
+  "horizon": 30,
+  "runtime_s": 0.021525617979932576
+}

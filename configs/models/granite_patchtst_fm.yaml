@@ -1,0 +1,3 @@
+name: granite_patchtst_fm
+checkpoint: ibm-granite/granite-timeseries-patchtst-fm-r2
+device: cpu

@@ -1,0 +1,6 @@
+name: cmapss_fd001_h30
+dataset: configs/datasets/cmapss_fd001.yaml
+horizon: 30            # cycles a predire
+context_length: 512
+n_windows: 2
+season_length: 1       # no seasonality: time is a cycle number

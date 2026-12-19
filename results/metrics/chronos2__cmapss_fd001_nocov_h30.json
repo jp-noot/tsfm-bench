@@ -1,0 +1,11 @@
+{
+  "model": "chronos2",
+  "task": "cmapss_fd001_nocov_h30",
+  "dataset": "cmapss_fd001_nocov",
+  "mase": 1.3100619825486541,
+  "wql": 0.002438519632076788,
+  "coverage80": 0.6176666666666667,
+  "n_windows": 200,
+  "horizon": 30,
+  "runtime_s": 4.448292780027259
+}

@@ -1,0 +1,11 @@
+{
+  "model": "seasonal_naive",
+  "task": "battery_nasa_h10",
+  "dataset": "battery_nasa",
+  "mase": 2.6911678682383147,
+  "wql": 0.017448323977448464,
+  "coverage80": 0.2678571428571428,
+  "n_windows": 28,
+  "horizon": 10,
+  "runtime_s": 0.003122071997495368
+}

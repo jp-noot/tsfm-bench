@@ -1,0 +1,11 @@
+{
+  "model": "granite_patchtst_fm+linear",
+  "task": "battery_nasa_h10",
+  "dataset": "battery_nasa",
+  "mase": 2.0815256062294316,
+  "wql": 0.012295730316142941,
+  "coverage80": 0.7678571428571427,
+  "n_windows": 28,
+  "horizon": 10,
+  "runtime_s": 6.370326372998534
+}

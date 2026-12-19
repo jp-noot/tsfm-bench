@@ -1,0 +1,12 @@
+{
+  "model": "granite_patchtst_fm",
+  "subset": "FD001",
+  "n_units": 100,
+  "runtime_s": 27.49470785597805,
+  "rmse": 32.963616306467344,
+  "mae": 25.48,
+  "nasa_score": 27546.79338042206,
+  "rmse_clip": 32.7510305181379,
+  "hi_threshold": 1.0765736168597997,
+  "coverage_rul_80": 0.11
+}

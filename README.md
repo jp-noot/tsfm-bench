@@ -1,0 +1,335 @@
+# tsfm-bench
+
+A small, CPU-friendly benchmark bench for **time series foundation models** on industrial data.
+It compares **Timestral**, **Chronos-2** and **Granite PatchTST-FM** on zero-shot accuracy,
+calibration and compute cost, and includes a remaining-useful-life (RUL) pipeline on NASA C-MAPSS.
+Fine-tuning and embedding-based approaches were first explored in separate notebooks (see the roadmap) and are being ported here.
+
+## Goal
+
+Industrial time series (equipment sensors, degradation data) are usually forecast with models trained
+per asset. Time series foundation models promise good forecasts **zero-shot**, i.e. without training.
+This project checks whether that holds on industrial data, on a laptop without GPU:
+
+1. **Evaluate zero-shot**: accuracy (MASE), probabilistic quality (CRPS), calibration (80% interval
+   coverage) and CPU cost, with one common protocol for all models.
+2. **Use them for prognostics**: turn forecasts into a remaining useful life (RUL) and compare with a
+   supervised baseline.
+3. **Fine-tune** on a given industrial dataset and measure the gain over zero-shot (Chronos-2 first,
+   as it is the only one with a documented fine-tuning API).
+
+Public data first (NASA C-MAPSS); the same pipeline is meant to run on private data kept locally.
+
+## Roadmap
+
+| Step | Status |
+|---|---|
+| Common interface, metrics, runner, report, seasonal naive baseline | done, tested |
+| Adapters: Chronos-2, Timestral, Granite PatchTST-FM (CPU) | done |
+| C-MAPSS zero-shot comparison (FD001, with / without covariates) | done, see below |
+| RUL via health indicator + forecast + threshold | first version, weak (see below) |
+| Confidence intervals (bootstrap over engines), per-engine breakdown | done (`scripts/make_ci.py`) |
+| RUL from foundation-model embeddings + regression head (explored in notebooks on C-MAPSS FD001–FD004) | explored, to be ported into `src/` |
+| RUL with censored engines (ordinal, Tobit, discrete-hazard heads) | explored in notebooks, out of scope for the bench |
+| Better forecast-based RUL: HI chosen on a validation split of training engines | todo |
+| NASA Li-ion battery capacity forecasting and RUL, classical protocol | done, see below (7 cells only) |
+| Battery degradation laws (linear, exponential, double exponential, power) | done, see below |
+| Hybrid law + foundation model on the residual | done (clear gain on RUL); law-as-covariate and learned parameters: next |
+| FEMTO bearings and the SRU virtual-sensor dataset | explored in notebooks, to be ported |
+| IND-Eval datasets, multivariate targets | todo |
+| CPU profiling (latency, memory) | todo (stub) |
+| Fine-tuning of Chronos-2 (full and LoRA), including few-shot data sizes | explored in a notebook on public benchmark series; not yet on C-MAPSS or the bench tasks |
+
+> Early-stage personal research project: results are a first exploration, not a definitive ranking
+> (see [Limitations](#limitations)).
+
+## Design
+
+- **One interface for all models** (`src/tsfm_bench/models/base.py`): `predict(batch, horizon, quantile_levels)`
+  returns an `(H, Q)` array of quantile forecasts per series. Adapters live in `src/tsfm_bench/models/`.
+- **Task = dataset + horizon + context + number of rolling windows**, described in YAML (`configs/`).
+- **Runner** applies a model to a task and writes metrics to `results/metrics/` and forecasts to
+  `results/forecasts/` (git-ignored).
+- **Report** normalises each score by the seasonal naive baseline per task, then aggregates with
+  geometric means.
+
+### Metrics
+
+| Metric | Definition |
+|---|---|
+| MASE | on the median forecast; scale = in-sample seasonal naive error |
+| CRPS (approx.) | weighted quantile loss on 9 deciles (0.1 … 0.9) |
+| 80% coverage | empirical coverage of the [q0.1, q0.9] interval (calibration) |
+
+Aggregation follows the GIFT-Eval / IND-Eval convention: geometric mean of ratios to the seasonal
+naive, either over all tasks or per dataset then across datasets.
+
+## Repository layout
+
+```
+configs/    datasets, tasks and model YAML files
+data/       raw/ and processed/ (git-ignored, see "Data")
+papers/     links to reference papers (PDFs are git-ignored)
+results/    metrics/, ci/, per_series/, rul/ (small, versioned); forecasts/ (git-ignored)
+scripts/    command-line entry points
+src/        the `tsfm_bench` package
+tests/      unit and end-to-end tests (no model download needed)
+```
+
+## Installation (conda, CPU only)
+
+```bash
+conda env create -f environment.yml
+conda activate tsfm-bench
+pytest
+```
+
+A single environment serves the three models (Python 3.12, PyTorch 2.11 CPU). Model weights are
+downloaded from Hugging Face on first use.
+
+## Quick start (synthetic data, no model download)
+
+```bash
+python scripts/make_synthetic_example.py
+python scripts/run_eval.py --model configs/models/seasonal_naive.yaml --task configs/tasks/example.yaml
+python scripts/make_report.py
+```
+
+## Data
+
+- **Common format**: "long" parquet (`item_id`, `timestamp`, `target`, covariate columns), described by a
+  YAML file in `configs/datasets/`.
+- **NASA C-MAPSS** (public): download it from the
+  [NASA Prognostics Data Repository](https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/)
+  (also listed on the [PHM Society mirror](https://data.phmsociety.org/nasa/); direct downloads were
+  unavailable at the time of writing, NASA asks to email the maintainers named on its page)
+  and place `train_FD00X.txt`, `test_FD00X.txt` and `RUL_FD00X.txt` in `data/raw/CMAPSS/`, then:
+  ```bash
+  python scripts/prepare_cmapss.py --subset FD001
+  ```
+- **Your own data** (proprietary / confidential): keep it under `data/` only, which is git-ignored, and
+  describe it with a dataset YAML. Do not commit it and do not send it to external services.
+
+## Results: zero-shot forecasting on C-MAPSS FD001
+
+Setup: target = sensor `s11`, horizon 30 cycles, context ≤ 512, the last 2 disjoint windows of each of the
+100 test engines (200 windows), CPU only (Ryzen 7 4750U, 16 threads). "With covariates" = the other sensors
+and the operating settings are given as *past* covariates. Everything is **zero-shot**: no model is trained
+or fine-tuned. Brackets are 95% bootstrap intervals obtained by resampling **engines** (the two windows of an
+engine are not independent).
+
+| Model | Covariates | MASE | MASE / seasonal naive | 80% coverage (target 80%) | Time |
+|---|---|---|---|---|---|
+| Chronos-2 (120M) | yes | 0.98 [0.94, 1.02] | 0.62 [0.59, 0.66] | 70% [68, 72] | 58 s |
+| Timestral-123M | yes | 0.99 [0.95, 1.04] | 0.63 [0.60, 0.67] | 77% [75, 79] | 196 s |
+| Granite PatchTST-FM r2 | no (not supported) | 1.21 [1.16, 1.27] | 0.78 [0.73, 0.82] | 63% [61, 65] | 39 s |
+| Chronos-2 (120M) | no | 1.31 [1.26, 1.37] | 0.84 [0.80, 0.88] | 62% [60, 64] | 4 s |
+| Timestral-123M | no | 1.33 [1.28, 1.39] | 0.85 [0.81, 0.90] | 60% [58, 63] | 6 s |
+| Seasonal naive | no | 1.56 [1.48, 1.65] | 1 | 59% [55, 62] | — |
+
+What the data supports, and what it does not:
+
+- **Covariates are what matters.** Chronos-2 and Timestral improve from MASE ≈ 1.3 to ≈ 1.0 when given the
+  other sensors. Granite cannot use them.
+- **With covariates, Chronos-2 and Timestral cannot be separated.** The paired MASE difference is
+  −0.016 [−0.034, +0.002]; each is the best model on about half of the engines (48 vs 50).
+- **Without covariates, Granite is the best model** (best on 83 of 100 engines); Chronos-2 is slightly but
+  significantly better than Timestral (−0.023 [−0.038, −0.007]).
+- **All models are under-covered**: their 80% intervals contain the truth 60–77% of the time, i.e. they are
+  over-confident. Timestral is the best calibrated here.
+- Caveats: one sensor, one subset, end-of-life windows only, and CPU timings from a single run.
+
+Reproduce (needs the model weights, downloaded on first use; about 6 minutes for the four models on CPU):
+
+```bash
+for m in seasonal_naive chronos2 granite_patchtst_fm timestral; do
+  python scripts/run_eval.py --model configs/models/$m.yaml \
+      --task configs/tasks/cmapss_fd001_h30.yaml configs/tasks/cmapss_fd001_nocov_h30.yaml
+done
+python scripts/make_report.py                       # point estimates
+python scripts/make_ci.py --task configs/tasks/cmapss_fd001_h30.yaml --compare chronos2 timestral
+python scripts/make_ci.py --task configs/tasks/cmapss_fd001_nocov_h30.yaml --compare chronos2 timestral
+```
+
+`make_ci.py` recomputes per-window scores from the saved forecasts (no model re-run) and writes
+`results/ci/` (confidence intervals) and `results/per_series/` (per-engine MASE of each model).
+
+## RUL prediction on C-MAPSS
+
+Foundation models forecast values, not a RUL. The bridge (`src/tsfm_bench/rul.py`): fit a linear health
+indicator (HI) on training engines, forecast the HI over 200 cycles, and take as RUL the first step at which
+the forecast crosses the failure threshold.
+
+```bash
+python scripts/run_rul.py --baseline gbm --subset FD001
+python scripts/run_rul.py --model configs/models/chronos2.yaml --subset FD001
+```
+
+FD001, 100 test engines, RMSE with true and predicted RUL both capped at 125; brackets are 95% bootstrap
+intervals over engines, and the last column is the paired difference to the gradient boosting baseline
+(`python scripts/make_rul_ci.py`):
+
+| Model | RMSE | Difference to gradient boosting |
+|---|---|---|
+| Gradient boosting (supervised) | 15.5 [12.8, 17.9] | — |
+| Granite PatchTST-FM | 32.8 [27.7, 37.4] | +17.3 [+11.9, +22.5] |
+| Chronos-2 (120M) | 34.0 [29.1, 38.6] | +18.6 [+13.3, +23.5] |
+| Timestral-123M | 40.1 [34.2, 45.7] | +24.7 [+18.4, +30.8] |
+| Constant (mean training RUL) | 41.9 [37.4, 46.4] | +26.5 [+20.7, +32.6] |
+
+All foundation models are significantly worse than the supervised baseline, and Timestral is not
+significantly better than the constant. The foundation models rank engines reasonably (correlation ≈ 0.83)
+but overestimate the RUL (cautious HI extrapolation, narrow intervals). The baseline is trained on the
+labelled run-to-failure data, whereas the foundation models only extrapolate a health indicator, so the
+comparison is not like for like. Only FD001 and FD003 (single operating condition) are supported.
+
+## Results: NASA Li-ion batteries (capacity forecasting and RUL)
+
+Data: the NASA PCoE *Li-ion Battery Aging* cells, read from a Kaggle conversion
+(`patrickfleith/nasa-battery-dataset`; NASA's page gives no licence, so nothing is redistributed). One series
+per cell = the discharge capacity (Ah) at each discharge cycle, prepared with `scripts/prepare_battery.py`.
+Only **7 cells** are usable: B0005, B0006, B0007, B0018 (24 °C) and B0042–B0044 (22 °C, after removing an
+invalid block of ~47 cycles with capacity ≈ 0.07 Ah). The 4 °C cells and the small experiments are discarded
+(capacity collapses at the start, or inconsistent values). End of life = first cycle at or below 1.4 Ah
+(NASA's criterion for a 2 Ah cell); B0007 never gets there, so it is excluded from the RUL task.
+
+**Capacity forecasting, zero-shot** (horizon 10 cycles, last 40 cycles of each cell in 4 windows, 28 windows;
+brackets: 95% bootstrap over the 7 cells; `scripts/make_ci.py --task configs/tasks/battery_nasa_h10.yaml`):
+
+| Model | MASE | MASE / seasonal naive | 80% coverage |
+|---|---|---|---|
+| Timestral-123M | 1.81 [1.28, 2.32] | 0.67 [0.58, 0.79] | 84% [75, 91] |
+| Chronos-2 (120M) | 2.28 [1.77, 2.80] | 0.85 [0.73, 1.08] | 79% [74, 83] |
+| Granite PatchTST-FM r2 | 2.34 [1.48, 3.25] | 0.87 [0.77, 0.95] | 70% [62, 78] |
+| Seasonal naive | 2.69 [1.72, 3.70] | 1 | 27% [18, 37] |
+
+Timestral has the lowest MASE on all 7 cells (paired difference to Chronos-2: −0.47 [−0.63, −0.31]).
+MASE is above 1 for every model because the capacity has regeneration jumps that the in-sample one-step scale
+does not reflect.
+
+**RUL** (`scripts/run_battery_rul.py`, then `scripts/make_rul_ci.py --subset BATTERY --reference mean_life --cap 0`):
+6 cells × 3 forecast origins (50%, 70%, 85% of the life) = 18 predictions; the RUL is the number of cycles
+until the forecast median capacity crosses 1.4 Ah (capped at 150). `mean_life` is the mean end-of-life cycle of
+the *other* cells minus the current cycle; `linear` extrapolates a line fitted on the last 20 cycles.
+Brackets resample the 6 cells.
+
+| Method | RMSE | MAE | Difference to `mean_life` (RMSE) |
+|---|---|---|---|
+| mean_life (supervised constant) | 31.3 [25.7, 35.8] | 29.8 | — |
+| Timestral-123M | 43.7 [9.7, 64.3] | 23.0 | +12.4 [−21.3, +31.3] |
+| linear extrapolation | 51.9 [28.9, 68.1] | 30.6 | +20.6 [−5.5, +39.2] |
+| Chronos-2 (120M) | 54.7 [32.4, 69.9] | 35.6 | +23.4 [+2.5, +37.6] |
+| Granite PatchTST-FM r2 | 89.8 [65.1, 111.8] | 69.4 | +58.5 [+32.3, +83.5] |
+
+Reading: with 6 cells nothing is firmly established. Granite and Chronos-2 are significantly worse than the
+simple constant; Timestral has the lowest median-like error (MAE 23) but a few large misses (B0042, B0044,
+where the forecast is far too late) that dominate its RMSE, so it cannot be separated from the constant.
+Whether Timestral's good capacity forecasts come from pre-training on similar public data is unknown.
+
+## Battery degradation laws (first step towards hybrids)
+
+`src/tsfm_bench/degradation.py` fits four empirical capacity-fade laws per cell (linear, exponential,
+double exponential, power); `scripts/fit_degradation_laws.py` evaluates them like the models (laws fitted only
+on the cycles seen so far, then extrapolated) and `scripts/plot_degradation.py` draws
+`results/degradation/fits.png` and `extrapolation.png`.
+
+| RUL method (6 cells, 18 predictions) | RMSE | Difference to `mean_life` |
+|---|---|---|
+| law: linear (fit on all cycles seen) | 23.4 [6.9, 35.4] | −7.9 [−23.4, +1.8] |
+| law: exponential | 26.4 [7.0, 39.7] | −4.9 [−23.6, +6.2] |
+| law: power | 27.9 [13.6, 42.0] | −3.4 [−19.5, +12.5] |
+| mean_life (supervised constant) | 31.3 [25.7, 35.8] | — |
+| Timestral-123M | 43.7 [9.7, 64.3] | +12.4 [−21.3, +31.3] |
+| law: double exponential | 53.9 [32.9, 68.9] | +22.6 [+0.3, +39.1] |
+
+Capacity MASE on the 28 forecasting windows (point forecasts, so no calibration): exponential 2.90,
+double exponential 3.13, linear 3.65, power 3.83, versus 1.81 for Timestral and 2.28 for Chronos-2.
+
+Reading: over the whole remaining life, a plain line or exponential is at least as good as the foundation
+models, while at a 10-cycle horizon the models win because they follow the short-term wiggles (capacity
+regeneration) that the laws ignore. This complementarity motivates the hybrids to test next (model the
+residual of a law, use the law as a covariate, or learn the law's parameters from other cells).
+None of the RUL differences is statistically established with 6 cells. For B0042–B0044 the series has a small
+jump where the invalid block was removed, which penalises every method on these cells.
+
+## Hybrid: degradation law + foundation model (residual)
+
+`src/tsfm_bench/models/law_residual.py` (registered as `law_residual`, configs `configs/models/hybrid_*.yaml`):
+fit a law on the cycles seen so far, let a foundation model forecast the **residual**, add the extrapolated law
+back. Only the history of the cell itself is used (no other cell, so no leakage between cells). In
+`run_battery_rul.py`, hybrids are named `<model>+<law>` (e.g. `timestral+linear`).
+
+RUL (same 18 predictions as above; brackets resample the 6 cells):
+
+| Method | RMSE | Difference to the linear law alone |
+|---|---|---|
+| Timestral + linear law | **17.9** [6.7, 24.5] | −5.5 [−11.6, +0.2] |
+| Granite + linear law | 20.2 [7.3, 28.7] | −3.3 [−7.2, +0.7] |
+| Chronos-2 + linear law | 19.6 [7.5, 27.7] | −3.8 [−8.0, +1.0] |
+| Timestral + exponential law | 21.2 [6.4, 29.9] | −2.2 [−6.7, +2.5] |
+| linear law alone | 23.4 [6.9, 35.4] | — |
+| mean_life (supervised constant) | 31.3 [25.7, 35.8] | +7.9 [−1.8, +23.4] |
+| Timestral alone | 43.7 [9.7, 64.3] | +20.3 [−17.2, +50.0] |
+| Chronos-2 alone | 54.7 [32.4, 69.9] | +31.3 [+19.9, +41.5] |
+| Granite alone | 89.8 [65.1, 111.8] | +66.4 [+36.4, +91.9] |
+
+Capacity forecasting (horizon 10, 28 windows): the hybrids are about as good as the models alone, slightly
+better on average (MASE exponential law: Timestral 1.81 → 1.77, Chronos-2 2.28 → 2.11, Granite 2.34 → 1.99),
+but none of these paired differences is distinguishable from zero with 7 cells (for example Timestral:
+−0.04 [−0.24, +0.17]).
+
+Reading: giving the long-term trend to a law removes the large late-bias of the foundation models on the RUL
+(RMSE 44–90 → 18–24) and keeps their short-term skill. The clear and robust finding is "hybrid ≫ model alone"
+for the RUL. "Hybrid vs law alone" is a small gain that is not established (intervals touch 0). Caveat: 6 cells,
+18 predictions (3 per cell, not independent), and the other two hybrids (law as covariate, law parameters learned
+from other cells) are not tested yet.
+
+### Two more hybrids, and the honest reading
+
+- **Law as a known covariate** (`<model>+cov-linear`): worse than the residual hybrid (RUL RMSE 25.8 for Chronos-2,
+  35.9 for Timestral at the 150 cap); zero-shot models do not exploit the covariate well. Not recommended.
+- **Trend slope learned from the other cells with the same ambient temperature** (`<model>+prior`, level fitted on
+  the last 10 cycles, foundation model on the residual): RUL RMSE **8.6** (Timestral), **7.8** (Chronos-2),
+  **9.2** (Granite), against 17.9–23.4 for the residual hybrids and the linear law. **But the same line without
+  any foundation model already gives RMSE 10.4 (MAE 7.4)** (`prior_alone`). Against it, the foundation model
+  brings −0.5 to −0.9 cycle of MAE, on 3 to 4 cells out of 6 (exact p = 0.25–0.63): **the gain comes from
+  the prior slope learned on similar cells, not from the foundation model.** This prior uses the complete lives of
+  the other cells (leave-one-cell-out) and works here because the cells of a given condition fade almost
+  identically; it needs a comparable fleet.
+
+Statistical power: with 6 cells the smallest possible two-sided p-value of the exact paired test
+(`scripts/make_rul_ci.py` prints it) is 0.031, and only if all 6 cells agree. No hybrid-versus-law or
+foundation-model-versus-prior difference reaches 0.05; "hybrid vs the foundation model alone" is the only
+established gain. In addition, plain RMSE depends on the cap applied to the predicted RUL (the models alone
+often predict "no crossing" = 150): with a cap of 70 the models alone fall from 44–90 to 22–32 and the
+hybrid advantage over the linear law almost disappears (13.4 vs 14.0). Report caps explicitly.
+
+## Fine-tuning: what is known
+
+| Model | Fine-tuning |
+|---|---|
+| Chronos-2 | `Chronos2Pipeline.fit(...)`, modes `full` and `lora` |
+| Timestral | inference-only repository, no training code |
+| Granite PatchTST-FM | none documented |
+
+## Limitations
+
+- Univariate targets only (IND-Eval has multivariate targets: to be added).
+- The probabilistic seasonal naive is defined in this project (quantiles of in-sample seasonal differences);
+  it may differ from the benchmarks' reference, so normalised scores are comparable to the papers only after
+  checking their protocol.
+- C-MAPSS evaluation covers end-of-life windows of a single sensor (FD001); other sensors, subsets and life stages are not tested.
+- The results in this repository are all zero-shot. Fine-tuning has only been tried in separate notebooks on other series, and is not yet part of the bench.
+- Possible leakage between public datasets and the models' pre-training corpora is unknown
+  (`leakage: unknown` in the dataset YAMLs).
+- Profiling (latency, throughput, memory) is a stub.
+
+## Licences and attributions
+
+- Code: MIT (see `LICENSE`). It covers this repository's code only.
+- **Model weights have their own licences** — check each checkpoint before any use beyond research:
+  Timestral weights are "Modified MIT" (code Apache 2.0); Granite PatchTST-FM is dual-licensed
+  OpenMDW 1.0 / Apache 2.0; check the Chronos-2 model cards on Hugging Face.
+- **NASA C-MAPSS** data: A. Saxena and K. Goebel (2008), *Turbofan Engine Degradation Simulation Data Set*,
+  NASA Ames Prognostics Data Repository. Not redistributed here.
+- Reference papers are listed in [`papers/README.md`](papers/README.md).

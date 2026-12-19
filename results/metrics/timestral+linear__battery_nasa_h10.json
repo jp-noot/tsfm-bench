@@ -1,0 +1,11 @@
+{
+  "model": "timestral+linear",
+  "task": "battery_nasa_h10",
+  "dataset": "battery_nasa",
+  "mase": 1.8257172417437422,
+  "wql": 0.010441091279185034,
+  "coverage80": 0.8392857142857143,
+  "n_windows": 28,
+  "horizon": 10,
+  "runtime_s": 0.6608975550043397
+}

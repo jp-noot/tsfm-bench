@@ -1,0 +1,39 @@
+.venv/
+envs/.venv-*/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+
+# donnees et resultats volumineux
+data/raw/*
+data/processed/*
+results/forecasts/*
+!**/.gitkeep
+
+# fichiers LaTeX auxiliaires
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Secrets (ajouté)
+.env
+*.env
+.env.*
+*token*
+*secret*
+*.key
+*.pem
+.DS_Store
+
+data_extra/
+*.pkl
+.ipynb_checkpoints/
+
+# third-party papers: kept locally, not redistributed (see papers/README.md)
+papers/*.pdf
+
+# personal write-ups (syntheses, templates): kept locally, not published
+docs/

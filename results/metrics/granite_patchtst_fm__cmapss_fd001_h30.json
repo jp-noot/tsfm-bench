@@ -1,0 +1,11 @@
+{
+  "model": "granite_patchtst_fm",
+  "task": "cmapss_fd001_h30",
+  "dataset": "cmapss_fd001",
+  "mase": 1.2134076293847913,
+  "wql": 0.002255421389005202,
+  "coverage80": 0.6288333333333334,
+  "n_windows": 200,
+  "horizon": 30,
+  "runtime_s": 38.77395683998475
+}

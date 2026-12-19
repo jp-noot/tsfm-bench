@@ -1,0 +1,7 @@
+# Degradation law (linear) for the trend + chronos2 for the residual
+name: law_residual
+law: linear
+base:
+  name: chronos2
+  variant: base      # base (120M) or small (28M)
+  device: cpu

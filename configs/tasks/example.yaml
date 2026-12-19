@@ -1,0 +1,6 @@
+name: example_h96
+dataset: configs/datasets/example.yaml
+horizon: 96            # time steps to forecast (t+1 .. t+H)
+context_length: 2048   # maximum history given to the model
+n_windows: 3           # consecutive test windows taken at the end of each series
+season_length: 24      # seasonal period m (MASE and seasonal naive)

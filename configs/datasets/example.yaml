@@ -1,0 +1,17 @@
+# One file per dataset. Expected format: "long" parquet (one row per time step).
+name: example
+path: data/processed/example.parquet
+freq: 1h
+columns:
+  item_id: item_id
+  timestamp: timestamp
+  target: target
+past_covariates: []     # columns known only up to t
+known_covariates: []    # columns also known in the future (holidays, set points...)
+
+# Possible leakage between this dataset and each model's training corpus:
+# yes | no | unknown. Fill in carefully (see README).
+leakage:
+  chronos2: unknown
+  granite_patchtst_fm: unknown
+  timestral: unknown

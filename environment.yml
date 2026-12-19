@@ -1,0 +1,19 @@
+# Single environment for the three models (CPU only).
+#   conda env create -f environment.yml
+#   conda activate tsfm-bench
+#
+# Compatibility checked in the repositories' pyproject files:
+#   granite-tsfm : python>=3.11,<3.15 and torch>=2.10,<2.12  -> torch 2.11
+#   chronos-forecasting : torch>=2.2,<3 ; timestral : torch>=2.4
+name: tsfm-bench
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cpu
+      - torch==2.11.0+cpu
+      - chronos-forecasting
+      - granite-tsfm>=0.3.9
+      - git+https://github.com/mistralai/timestral.git
+      - pytest
+      - -e .

@@ -1,0 +1,7 @@
+# Linear law as a known covariate for chronos2
+name: law_covariate
+law: linear
+base:
+  name: chronos2
+  variant: base      # base (120M) or small (28M)
+  device: cpu

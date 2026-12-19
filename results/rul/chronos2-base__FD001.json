@@ -1,0 +1,12 @@
+{
+  "model": "chronos2-base",
+  "subset": "FD001",
+  "n_units": 100,
+  "runtime_s": 7.395514607022051,
+  "rmse": 34.233901326024764,
+  "mae": 27.0,
+  "nasa_score": 30000.732681949707,
+  "rmse_clip": 34.02925212225505,
+  "hi_threshold": 1.0765736168597997,
+  "coverage_rul_80": 0.13
+}

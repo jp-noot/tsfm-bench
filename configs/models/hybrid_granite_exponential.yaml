@@ -1,0 +1,7 @@
+# Degradation law (exponential) for the trend + granite_patchtst_fm for the residual
+name: law_residual
+law: exponential
+base:
+  name: granite_patchtst_fm
+  checkpoint: ibm-granite/granite-timeseries-patchtst-fm-r2
+  device: cpu

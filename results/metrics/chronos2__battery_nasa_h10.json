@@ -1,0 +1,11 @@
+{
+  "model": "chronos2",
+  "task": "battery_nasa_h10",
+  "dataset": "battery_nasa",
+  "mase": 2.2760229549190365,
+  "wql": 0.012824678260934785,
+  "coverage80": 0.7857142857142857,
+  "n_windows": 28,
+  "horizon": 10,
+  "runtime_s": 0.5215438860032009
+}
