@@ -1,0 +1,11 @@
+{
+  "model": "timestral+prior-linear-arrhenius",
+  "task": "battery_rw_all_h3",
+  "dataset": "battery_rw_all",
+  "mase": 1.075700055758601,
+  "wql": 0.028061918808162868,
+  "coverage80": 0.7277777777777777,
+  "n_windows": 60,
+  "horizon": 3,
+  "runtime_s": 0.9170563279767521
+}

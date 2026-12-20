@@ -480,6 +480,27 @@ useless: the censored cells are at 45 C whereas the evaluation cells are at 25-3
 so it is not independent of the lifetime, as in the course notebook 30), and these cells are short (10-14 points) and still
 far from the end of life, so they only say "RUL > a few points". The hybrid with a prior slope remains the best method here.
 
+**Richer slope priors (Timestral, RW1-RW20).** `LawPriorResidual` now takes a `shape` and a `rate`: shape `linear` or `sqrt`
+(C = level + k (sqrt(x+1) - sqrt(x0+1)), the diffusion-limited SEI-growth shape), rate `class` (mean over the cells of the same
+temperature class, the original prior), `arrhenius` (log|k| = a + b/T fitted over ALL other cells, so it interpolates between
+temperature classes) or `reg` (ridge of k on 1/T and the initial capacity). Same 17 cells, cap 60, same protocol as above.
+
+| Prior | RUL RMSE | vs line [95% CI] | forecasting MASE (h3) |
+|---|---|---|---|
+| linear, class (original) | 2.84 | -0.67 [-1.36, -0.13] | 1.077 |
+| linear, Arrhenius | 3.15 | -0.36 [-1.19, +0.46] | 1.076 |
+| linear, regression (1/T, C0) | 4.40 | +0.89 [-0.90, +2.51] | 1.099 |
+| sqrt, class | 6.96 | +3.45 [+0.61, +6.23] | 1.083 |
+| sqrt, Arrhenius | 5.43 | +1.92 [+0.07, +3.67] | 1.097 |
+| sqrt, regression | 5.64 | +2.13 [+0.74, +3.49] | 1.092 |
+
+Nothing beats the original prior, and the gap to it is not claimed to be significant for the linear variants. For forecasting
+(3 steps) all priors are equivalent (1.08-1.10). For the RUL, the **sqrt shape is clearly worse** (bias about +3.5 cycles):
+it decelerates, while the capacity of these cells fades at a constant or accelerating rate over the observed range (the
+knee), so it predicts the end of life too late. Arrhenius is as good as the class mean within the noise, which is
+expected with only three temperature classes (25, 30, 35 C); its interest would be on a wider temperature range. The
+regression on (1/T, C0) overfits with 16 training cells. These variants were all run once, with no tuning on the evaluation cells.
+
 ## Fine-tuning: what is known
 
 | Model | Fine-tuning |

@@ -1,0 +1,11 @@
+{
+  "model": "timestral+prior-sqrt-reg",
+  "task": "battery_rw_all_h3",
+  "dataset": "battery_rw_all",
+  "mase": 1.0922335957156384,
+  "wql": 0.028349159379099074,
+  "coverage80": 0.7555555555555556,
+  "n_windows": 60,
+  "horizon": 3,
+  "runtime_s": 1.3611004329868592
+}

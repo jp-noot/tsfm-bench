@@ -54,8 +54,9 @@ for name in args.models:
     if "+" in name:   # hybrid "<model>+<law>": law for the trend, model for the residual
         base_name, spec = name.split("+")      # spec: <law> | cov-<law> | prior
         base_cfg = yaml.safe_load(open(ROOT / "configs/models" / f"{base_name}.yaml"))
-        if spec == "prior":
-            model = get_model("law_prior_residual", base=base_cfg, data=args.data)
+        if spec.startswith("prior"):   # prior | prior-<shape>-<rate>, e.g. prior-sqrt-arrhenius
+            kw = dict(zip(("shape", "rate"), spec.split("-")[1:]))
+            model = get_model("law_prior_residual", base=base_cfg, data=args.data, **kw)
         elif spec.startswith("cov-"):
             model = get_model("law_covariate", base=base_cfg, law=spec[4:])
         else:

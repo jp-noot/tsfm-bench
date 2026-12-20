@@ -1,0 +1,11 @@
+{
+  "model": "timestral+prior-linear-reg",
+  "task": "battery_rw_all_h3",
+  "dataset": "battery_rw_all",
+  "mase": 1.0987562125137742,
+  "wql": 0.028971167339125355,
+  "coverage80": 0.7333333333333333,
+  "n_windows": 60,
+  "horizon": 3,
+  "runtime_s": 1.3730025430268142
+}
