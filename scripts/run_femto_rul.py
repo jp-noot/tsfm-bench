@@ -30,14 +30,23 @@ FRACTIONS = (0.5, 0.7, 0.85)
 parser = argparse.ArgumentParser()
 parser.add_argument("--models", nargs="*", default=["chronos2", "timestral", "granite_patchtst_fm"])
 parser.add_argument("--horizon", type=int, default=300)
+parser.add_argument("--level", choices=["absolute", "relative"], default="absolute",
+                    help="relative: failure level = healthy level of THIS bearing (median of its first 15%% of points) "
+                         "+ the median rise (healthy -> end) observed on the other bearings")
 args = parser.parse_args()
 H = args.horizon
 
 df = pd.read_parquet(ROOT / "data/processed/femto.parquet").sort_values(["item_id", "step"])
 hi = {b: g["target"].to_numpy() for b, g in df.groupby("item_id")}
-level = {b: float(np.median([hi[o][-10:].mean() for o in hi if o != b])) for b in hi}
 length = {b: len(y) for b, y in hi.items()}
 origins = [(b, int(round(f * length[b]))) for b in hi for f in FRACTIONS]
+healthy = lambda y: float(np.median(y[: max(5, int(0.15 * len(y)))]))      # first 15% of the points (seen at any origin)
+if args.level == "absolute":
+    level = {b: float(np.median([hi[o][-10:].mean() for o in hi if o != b])) for b in hi}
+else:
+    rise = {o: float(hi[o][-10:].mean() - healthy(hi[o])) for o in hi}
+    level = {b: healthy(hi[b]) + float(np.median([rise[o] for o in hi if o != b])) for b in hi}
+tag = "FEMTO" if args.level == "absolute" else "FEMTOREL"
 truth = [length[b] - k for b, k in origins]
 
 
@@ -69,7 +78,7 @@ preds["constant"] = [int(round(np.mean([t for (o, _), t in zip(origins, truth) i
 out = ROOT / "results" / "rul"
 for name, p in preds.items():
     pd.DataFrame({"unit": np.arange(len(origins)), "cluster": [b for b, _ in origins], "origin": [k for _, k in origins],
-                  "rul_true": truth, "rul_pred": p}).to_parquet(out / f"{name}__FEMTO_predictions.parquet")
+                  "rul_true": truth, "rul_pred": p}).to_parquet(out / f"{name}__{tag}_predictions.parquet")
     err = np.array(p) - np.array(truth)
     print(f"{name:22s} RMSE {np.sqrt((err**2).mean()):6.1f}  MAE {np.abs(err).mean():6.1f}  bias {err.mean():+6.1f}")
 print("median true RUL:", int(np.median(truth)), "points; max", max(truth))

@@ -428,7 +428,15 @@ the model worse on nearly all bearings). The cause is visible in the predictions
 predictions never reach the failure level and fall back to the 300-point horizon (33/51 for the line). The final
 vibration level differs a lot from one bearing to another (peaks from 4 to 48 g), so a single level shared by all
 bearings is a poor failure criterion; I did not try to tune it, since that would have to be done without the test
-bearings. Next steps would be a relative threshold (a multiple of the healthy-phase level) or an onset detector.
+bearings.
+
+A **relative level** (`--level relative`: the healthy level of the bearing, taken on its first 15% of points, plus the
+median rise observed on the other bearings) does not change the picture: RMSE 198 (line), 206 (Timestral), 209
+(Granite) against 74 for the constant, and 42-45 of 51 foundation-model predictions still never cross the level
+(35/51 for the line). The median forecast of these models stays close to persistence, so a level above the current
+value is rarely reached within 300 points; I did not plot the forecast paths to confirm it. "Forecast, then cross a
+threshold" is a poor bridge to the RUL on this indicator, whatever the level; next candidates are an ordinal head
+(P(RUL <= h) on embeddings, as in the notebooks) and an onset detector.
 
 ## Fine-tuning: what is known
 
