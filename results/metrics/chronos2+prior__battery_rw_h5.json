@@ -1,0 +1,11 @@
+{
+  "model": "chronos2+prior",
+  "task": "battery_rw_h5",
+  "dataset": "battery_rw",
+  "mase": 1.6938870995822004,
+  "wql": 0.03543992978271988,
+  "coverage80": 0.7,
+  "n_windows": 16,
+  "horizon": 5,
+  "runtime_s": 0.2513448969984893
+}

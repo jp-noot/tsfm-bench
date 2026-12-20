@@ -226,6 +226,28 @@ jumps, a regime that is probably very different from the 24 °C cells. The hybri
 alone here either (prior slope: Timestral 1.93, Chronos-2 2.07, Granite 2.03). With 10 cells, the ranking of
 Chronos-2 vs naive and Granite vs naive is still not separable.
 
+### NASA Randomized Battery Usage (random walk, RW9–RW12)
+
+A second battery set (`scripts/prepare_battery_rw.py`, manual download of the NASA `.mat` files, not
+redistributed): four 18650 cells cycled with random currents (−4.5 … 4.5 A, 5-minute steps). Every 1500 random
+steps a 2 A reference discharge measures the capacity (integral of the current), which gives one series of
+76–80 points per cell, from 2.1 Ah down to 0.75–1.1 Ah. The time axis is the index of the reference discharge,
+so it is **not comparable** with the cycle count of the previous set (the two sets are kept separate). The
+cells fall below 1.4 Ah after 23–26 measurements (58 for RW12).
+
+Capacity forecasting (horizon 5, 16 windows, 4 cells; `configs/tasks/battery_rw_h5.yaml`), MASE: seasonal naive
+2.50, Chronos-2 2.18, Granite 2.12, Timestral 2.07 (ratio to naive 0.83 [0.72, 0.95]); hybrids with a law or a
+prior slope help here, e.g. Chronos-2 + prior slope 1.69 (ratio 0.68 [0.55, 0.78]), but with 4 cells none of the
+paired differences between a hybrid and its base model is established.
+
+RUL (4 cells × 3 origins = 12 predictions, cap 60, RMSE in measurements, reference = straight line fitted on the
+last 20 points): linear 4.5 [1.5, 7.3], Timestral + linear 3.7, Chronos-2 + linear 3.9, Granite + linear 4.4,
+the prior-slope hybrids 4.6–6.9, Timestral alone 11.1, Chronos-2 alone 21.8, Granite alone 32.8, mean life 13.4.
+Same reading as for the first set: the models alone are clearly worse than the line (exact test, 4 cells, the
+smallest possible p is 0.125: Chronos-2, Granite and mean life are worse on 4/4 cells), and the
+hybrids are **not distinguishable** from the straight line alone (p 0.4–1.0). Here the degradation is almost
+linear over the forecast range, so a line is already hard to beat.
+
 **RUL** (`scripts/run_battery_rul.py`, then `scripts/make_rul_ci.py --subset BATTERY --reference mean_life --cap 0`):
 6 cells × 3 forecast origins (50%, 70%, 85% of the life) = 18 predictions; the RUL is the number of cycles
 until the forecast median capacity crosses 1.4 Ah (capped at 150). `mean_life` is the mean end-of-life cycle of

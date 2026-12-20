@@ -25,13 +25,16 @@ from tsfm_bench.models.base import Series
 ROOT = Path(__file__).resolve().parents[1]
 EOL = 1.4          # Ah
 FRACTIONS = (0.5, 0.7, 0.85)
-HORIZON = 150      # RUL is capped at the horizon
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--models", nargs="*", default=["chronos2", "timestral", "granite_patchtst_fm"])
+parser.add_argument("--data", default="data/processed/battery_nasa.parquet")
+parser.add_argument("--tag", default="BATTERY", help="suffix of the prediction files")
+parser.add_argument("--horizon", type=int, default=150, help="forecast horizon = RUL cap")
 args = parser.parse_args()
 
-df = pd.read_parquet(ROOT / "data/processed/battery_nasa.parquet").sort_values(["item_id", "cycle"])
+HORIZON = args.horizon   # RUL is capped at the horizon
+df = pd.read_parquet(ROOT / args.data).sort_values(["item_id", "cycle"])
 cells = {c: g["target"].to_numpy() for c, g in df.groupby("item_id")}
 eol = {c: int(np.flatnonzero(y <= EOL)[0]) + 1 for c, y in cells.items() if (y <= EOL).any()}
 print("end of life (cycle):", eol)
@@ -51,7 +54,7 @@ for name in args.models:
         base_name, spec = name.split("+")      # spec: <law> | cov-<law> | prior
         base_cfg = yaml.safe_load(open(ROOT / "configs/models" / f"{base_name}.yaml"))
         if spec == "prior":
-            model = get_model("law_prior_residual", base=base_cfg)
+            model = get_model("law_prior_residual", base=base_cfg, data=args.data)
         elif spec.startswith("cov-"):
             model = get_model("law_covariate", base=base_cfg, law=spec[4:])
         else:
@@ -80,6 +83,6 @@ for name, p in preds.items():
     pd.DataFrame({"unit": np.arange(len(origins)), "cluster": [c for c, _ in origins],
                   "origin": [k for _, k in origins],
                   "rul_true": [truth[o] for o in origins], "rul_pred": p}).to_parquet(
-        out / f"{name}__BATTERY_predictions.parquet")
+        out / f"{name}__{args.tag}_predictions.parquet")
     err = np.array(p) - np.array([truth[o] for o in origins])
     print(f"{name:22s} RMSE {np.sqrt((err**2).mean()):6.1f}  MAE {np.abs(err).mean():6.1f}  bias {err.mean():+6.1f}")

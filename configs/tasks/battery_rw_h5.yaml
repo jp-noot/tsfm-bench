@@ -1,0 +1,6 @@
+name: battery_rw_h5
+dataset: configs/datasets/battery_rw.yaml
+horizon: 5             # reference discharges to forecast (~10 days of random usage)
+context_length: 512
+n_windows: 4           # the last 20 points of each cell, in 4 disjoint windows
+season_length: 1

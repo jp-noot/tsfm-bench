@@ -1,0 +1,11 @@
+{
+  "model": "timestral",
+  "task": "battery_rw_h5",
+  "dataset": "battery_rw",
+  "mase": 2.0722363058181843,
+  "wql": 0.0421347346539543,
+  "coverage80": 0.6375,
+  "n_windows": 16,
+  "horizon": 5,
+  "runtime_s": 0.34540627399110235
+}

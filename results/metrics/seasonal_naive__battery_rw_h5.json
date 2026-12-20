@@ -1,0 +1,11 @@
+{
+  "model": "seasonal_naive",
+  "task": "battery_rw_h5",
+  "dataset": "battery_rw",
+  "mase": 2.494606657453253,
+  "wql": 0.049598760632610955,
+  "coverage80": 0.425,
+  "n_windows": 16,
+  "horizon": 5,
+  "runtime_s": 0.0032644880120642483
+}
