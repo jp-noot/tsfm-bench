@@ -405,7 +405,30 @@ every ~50 s, target = log RMS of the horizontal vibration, covariates = vertical
 10, 51 windows, `configs/tasks/femto_h10.yaml`). MASE: seasonal naive 4.10 [3.20, 5.15], Chronos-2 4.20, Timestral
 4.29, Granite 4.29; the ratio to the naive is 1.03–1.05 with intervals around 1 (paired Chronos-2 − Timestral
 −0.09 [−0.29, +0.13]). The series are very jumpy; **no model beats "repeat the last value"** and the 80% intervals cover
-only 56–61%. The bearing RUL (threshold on this indicator) is not done here; the notebooks explore embeddings + ridge.
+only 56–61%.
+
+**FEMTO, RUL** (`scripts/run_femto_rul.py`, `scripts/femto_peaks.py`). The PHM 2012 failure rule (horizontal
+amplitude above 20 g) cannot define the failure time here: 7 of the 17 bearings never exceed 20 g (maxima of
+6.7–19.3 g) and Bearing1_3 exceeds it at 74% of its record. The truth is therefore the time left until the **end of the
+recording** (the challenge's own convention). Indicator: log RMS, failure level of a held-out bearing = median of the
+last values of the 16 others, origins at 50/70/85% of each record (17 bearings × 3 = 51 predictions, RMSE in points
+of 50 s, median true RUL 71, max 281):
+
+| Method | RMSE | MAE |
+|---|---|---|
+| Constant (mean RUL of the other bearings) | 74 [63, 85] | 60 |
+| Mean record length of the other bearings minus the current point | 155 [130, 179] | 139 |
+| Line on the last 20 points, crossing the level | 197 [172, 221] | 177 |
+| Chronos-2 | 199 [174, 223] | 180 |
+| Timestral | 208 [180, 231] | 190 |
+| Granite PatchTST-FM | 213 [189, 235] | 199 |
+
+**Every forecast-based method is worse than a constant** (the exact per-bearing test gives p ≤ 0.001 in every case, with
+the model worse on nearly all bearings). The cause is visible in the predictions: 40–45 of the 51 foundation-model
+predictions never reach the failure level and fall back to the 300-point horizon (33/51 for the line). The final
+vibration level differs a lot from one bearing to another (peaks from 4 to 48 g), so a single level shared by all
+bearings is a poor failure criterion; I did not try to tune it, since that would have to be done without the test
+bearings. Next steps would be a relative threshold (a multiple of the healthy-phase level) or an onset detector.
 
 ## Fine-tuning: what is known
 
