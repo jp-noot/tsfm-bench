@@ -532,6 +532,33 @@ Persistence MASE is large (7-8) because the in-sample one-step differences are t
   ridge trained on the whole record of notebook 22 (R2 0.61 / 0.81), which uses 8,000 more training steps. No model here was
   tuned on the test windows. One unit only: no conclusion on other units or other operating periods.
 
+**SRU, virtual sensor vs forecasting with known inputs, on the same steps** (`scripts/run_sru_softsensor.py`,
+`results/ci/sru_softsensor.csv`). Protocol of the course notebook 22 (windows of 30 steps of a1-a5, split 6000 / 2000 / 2052,
+cached Chronos-2-small embeddings, alpha chosen on the validation block; its numbers are reproduced). The forecasters are
+evaluated on the same 2,052 test steps, cut into 171 windows of 12 steps with 512 steps of context. Zero-shot, no training on
+this unit. **They are not like-for-like**: the virtual sensor never sees past y but is trained on 8,000 steps; the forecasters
+see y up to 12 steps before the step, plus the true inputs. RMSE [95% block bootstrap, blocks of 96 steps], R2, and the paired
+difference to the best supervised method (ridge on the flattened window):
+
+| | y1 RMSE | R2 | vs ridge window | y2 RMSE | R2 | vs ridge window |
+|---|---|---|---|---|---|---|
+| Ridge, flattened window (soft sensor) | 0.0348 [0.025, 0.044] | 0.61 | | 0.0250 [0.022, 0.028] | 0.81 | |
+| Ridge, Chronos-2 embedding (last token) | 0.0407 | 0.47 | +0.0059 [-0.0000, +0.0120] | 0.0328 | 0.67 | +0.0078 [+0.0050, +0.0105] |
+| GBM, flattened window | 0.0430 | 0.41 | +0.0082 [+0.0028, +0.0128] | 0.0398 | 0.52 | +0.0148 [+0.0103, +0.0190] |
+| Timestral, known inputs (zero-shot) | 0.0388 | 0.52 | +0.0040 [-0.0045, +0.0116] | 0.0262 | 0.79 | +0.0012 [-0.0029, +0.0050] |
+| Chronos-2, known inputs (zero-shot) | 0.0452 | 0.35 | +0.0103 [-0.0008, +0.0205] | 0.0325 | 0.68 | +0.0075 [+0.0022, +0.0135] |
+| Timestral, without inputs | 0.0539 | 0.07 | +0.0191 [+0.0047, +0.0324] | 0.0458 | 0.36 | +0.0208 [+0.0139, +0.0276] |
+| Persistence (12-step) | 0.0570 | -0.04 | +0.0222 | 0.0530 | 0.15 | +0.0280 |
+| Constant (train mean) | 0.0564 | -0.02 | +0.0216 | 0.0575 | 0.00 | +0.0325 |
+
+- A zero-shot forecaster given the true inputs (Timestral) is **not separable from the best supervised soft sensor** on either
+  target, and is better than the same frozen Chronos-2 embedding with a trained ridge on y2 (0.026 against 0.033). Without the
+  inputs the same models are only slightly better than persistence: the information is in the inputs.
+- Chronos-2 with the inputs is behind Timestral here (significantly worse than the ridge window on y2, not on y1).
+- This does not make the forecaster a replacement for a soft sensor: it needs the recent y (the analyser the soft sensor is meant
+  to replace) and the true inputs over the window. It shows that the input-to-output dynamics are picked up zero-shot.
+- One unit, one split; the ridge window is the notebook's choice and no variant was tuned on the test steps.
+
 ## Fine-tuning: what is known
 
 | Model | Fine-tuning |
