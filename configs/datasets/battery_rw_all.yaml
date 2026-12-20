@@ -1,0 +1,15 @@
+# NASA Randomized Battery Usage, sets 1-7: RW1-RW20 (RW21-RW28 dropped: 10-14 reference discharges).
+# one every ~1500 random-current steps. Prepared by scripts/prepare_battery_rw.py (manual download, not redistributed).
+name: battery_rw_all
+path: data/processed/battery_rw_all.parquet
+freq: 1D              # fictitious: the time axis is the index of the reference discharge
+columns:
+  item_id: item_id
+  timestamp: timestamp
+  target: target
+past_covariates: []
+known_covariates: []
+leakage:
+  chronos2: unknown
+  granite_patchtst_fm: unknown
+  timestral: unknown

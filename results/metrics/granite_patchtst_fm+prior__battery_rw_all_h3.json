@@ -1,0 +1,11 @@
+{
+  "model": "granite_patchtst_fm+prior",
+  "task": "battery_rw_all_h3",
+  "dataset": "battery_rw_all",
+  "mase": 1.2139641293726646,
+  "wql": 0.033085683272522766,
+  "coverage80": 0.6666666666666667,
+  "n_windows": 60,
+  "horizon": 3,
+  "runtime_s": 9.079605477978475
+}

@@ -1,0 +1,15 @@
+# FEMTO / PRONOSTIA bearings (IEEE PHM 2012): 17 bearings run to failure. Target = log RMS of the horizontal
+# vibration, one point every 50 s (scripts/prepare_femto.py; manual download, not redistributed).
+name: femto
+path: data/processed/femto.parquet
+freq: 1min            # fictitious spacing; only the order matters
+columns:
+  item_id: item_id
+  timestamp: timestamp
+  target: target
+past_covariates: [v_rms, h_kurt]
+known_covariates: []
+leakage:
+  chronos2: unknown
+  granite_patchtst_fm: unknown
+  timestral: unknown

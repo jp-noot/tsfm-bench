@@ -29,6 +29,7 @@ FRACTIONS = (0.5, 0.7, 0.85)
 parser = argparse.ArgumentParser()
 parser.add_argument("--models", nargs="*", default=["chronos2", "timestral", "granite_patchtst_fm"])
 parser.add_argument("--data", default="data/processed/battery_nasa.parquet")
+parser.add_argument("--min-eol", type=int, default=0, help="skip cells whose end of life comes before this cycle")
 parser.add_argument("--tag", default="BATTERY", help="suffix of the prediction files")
 parser.add_argument("--horizon", type=int, default=150, help="forecast horizon = RUL cap")
 args = parser.parse_args()
@@ -36,7 +37,7 @@ args = parser.parse_args()
 HORIZON = args.horizon   # RUL is capped at the horizon
 df = pd.read_parquet(ROOT / args.data).sort_values(["item_id", "cycle"])
 cells = {c: g["target"].to_numpy() for c, g in df.groupby("item_id")}
-eol = {c: int(np.flatnonzero(y <= EOL)[0]) + 1 for c, y in cells.items() if (y <= EOL).any()}
+eol = {c: int(np.flatnonzero(y <= EOL)[0]) + 1 for c, y in cells.items() if (y <= EOL).any() and int(np.flatnonzero(y <= EOL)[0]) + 1 >= args.min_eol}
 print("end of life (cycle):", eol)
 
 origins = [(c, int(round(f * eol[c]))) for c in eol for f in FRACTIONS]   # origin = number of cycles seen

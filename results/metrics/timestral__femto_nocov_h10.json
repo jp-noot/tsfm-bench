@@ -1,0 +1,11 @@
+{
+  "model": "timestral",
+  "task": "femto_nocov_h10",
+  "dataset": "femto_nocov",
+  "mase": 4.278700422881871,
+  "wql": 0.36697537907126376,
+  "coverage80": 0.592156862745098,
+  "n_windows": 51,
+  "horizon": 10,
+  "runtime_s": 2.834768693021033
+}

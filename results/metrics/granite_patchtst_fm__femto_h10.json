@@ -1,0 +1,11 @@
+{
+  "model": "granite_patchtst_fm",
+  "task": "femto_h10",
+  "dataset": "femto",
+  "mase": 4.290249222593712,
+  "wql": 0.36765773785347,
+  "coverage80": 0.607843137254902,
+  "n_windows": 51,
+  "horizon": 10,
+  "runtime_s": 18.77227910902002
+}

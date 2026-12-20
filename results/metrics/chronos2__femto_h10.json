@@ -1,0 +1,11 @@
+{
+  "model": "chronos2",
+  "task": "femto_h10",
+  "dataset": "femto",
+  "mase": 4.202483162553847,
+  "wql": 0.35598536935641484,
+  "coverage80": 0.5843137254901961,
+  "n_windows": 51,
+  "horizon": 10,
+  "runtime_s": 7.200932798994472
+}

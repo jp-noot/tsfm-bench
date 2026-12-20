@@ -20,7 +20,7 @@ from tsfm_bench.models import get_model
 from tsfm_bench.models.base import Series
 from tsfm_bench.rul import (
     RUL_CAP, SENSORS_FD001, add_rul, failure_threshold, fit_gbm, fit_health_indicator,
-    gbm_predict_last, load_cmapss, rul_from_forecast, rul_interval_coverage, rul_metrics,
+    gbm_predict_last, load_cmapss, normalize_by_condition, rul_from_forecast, rul_interval_coverage, rul_metrics,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,14 +28,16 @@ ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("--model", help="foundation model YAML")
 parser.add_argument("--baseline", choices=["gbm", "constant"])
-parser.add_argument("--subset", default="FD001", choices=["FD001", "FD003"],
-                    help="single operating condition (FD002/FD004 not supported)")
+parser.add_argument("--subset", default="FD001", choices=["FD001", "FD002", "FD003", "FD004"],
+                    help="FD002/FD004 (6 operating conditions): sensors normalised per regime")
 parser.add_argument("--horizon", type=int, default=200)
 parser.add_argument("--override", nargs="*", default=[], help="key=value to override in the YAML")
 args = parser.parse_args()
 assert bool(args.model) != bool(args.baseline), "give --model OR --baseline"
 
 train, test, rul_true = load_cmapss(args.subset, ROOT / "data" / "raw" / "CMAPSS")
+if args.subset in ("FD002", "FD004"):
+    train, test = normalize_by_condition(train, test, SENSORS_FD001)
 units = np.sort(test["unit"].unique())
 assert len(units) == len(rul_true)
 extra = {}

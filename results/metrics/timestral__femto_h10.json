@@ -1,0 +1,11 @@
+{
+  "model": "timestral",
+  "task": "femto_h10",
+  "dataset": "femto",
+  "mase": 4.28719046239094,
+  "wql": 0.366600437307853,
+  "coverage80": 0.596078431372549,
+  "n_windows": 51,
+  "horizon": 10,
+  "runtime_s": 18.007476847997168
+}

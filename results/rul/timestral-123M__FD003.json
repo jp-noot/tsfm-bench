@@ -1,0 +1,12 @@
+{
+  "model": "timestral-123M",
+  "subset": "FD003",
+  "n_units": 100,
+  "runtime_s": 13.169625207985519,
+  "rmse": 48.95365154919498,
+  "mae": 37.72,
+  "nasa_score": 338788.2745781056,
+  "rmse_clip": 48.72658411996474,
+  "hi_threshold": 1.1813843452010107,
+  "coverage_rul_80": 0.12
+}

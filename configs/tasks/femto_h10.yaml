@@ -1,0 +1,6 @@
+name: femto_h10
+dataset: configs/datasets/femto.yaml
+horizon: 10            # 10 points = ~8 minutes of operation
+context_length: 512
+n_windows: 3           # the last 30 points of each bearing, in 3 disjoint windows
+season_length: 1

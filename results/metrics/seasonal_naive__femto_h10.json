@@ -1,0 +1,11 @@
+{
+  "model": "seasonal_naive",
+  "task": "femto_h10",
+  "dataset": "femto",
+  "mase": 4.098933508919141,
+  "wql": 0.3581129652718675,
+  "coverage80": 0.5568627450980393,
+  "n_windows": 51,
+  "horizon": 10,
+  "runtime_s": 0.005883940000785515
+}

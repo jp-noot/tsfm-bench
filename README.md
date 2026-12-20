@@ -34,7 +34,9 @@ Public data first (NASA C-MAPSS); the same pipeline is meant to run on private d
 | Better forecast-based RUL: HI chosen on a validation split of training engines | todo |
 | NASA Li-ion battery capacity forecasting and RUL, classical protocol | done, see below (7 cells for RUL, 10 for capacity forecasting) |
 | Battery degradation laws (linear, exponential, double exponential, power) | done, see below |
-| Hybrid law + foundation model on the residual | done (clear gain on RUL); law-as-covariate and learned parameters: next |
+| Hybrid law + foundation model on the residual | done; helps over the models alone, small and uneven gain over the law alone |
+| NASA Randomized Battery Usage (sets 1-7, 20 cells) | done, see below |
+| C-MAPSS FD002-FD004 (RUL), FEMTO bearings (forecasting) | done, see "More datasets" |
 | FEMTO bearings and the SRU virtual-sensor dataset | explored in notebooks, to be ported |
 | IND-Eval datasets, multivariate targets | todo |
 | CPU profiling (latency, memory) | todo (stub) |
@@ -273,6 +275,34 @@ simple constant; Timestral has the lowest median-like error (MAE 23) but a few l
 where the forecast is far too late) that dominate its RMSE, so it cannot be separated from the constant.
 Whether Timestral's good capacity forecasts come from pre-training on similar public data is unknown.
 
+### NASA Randomized Battery Usage, all sets (RW1–RW20)
+
+The seven NASA random-usage sets (28 cells, manual download) are read with
+`scripts/prepare_battery_rw.py --set all --mat-dir data_extra`. RW21–RW28 (40 °C) have only 10–14 reference
+discharges and no end of life: dropped. That leaves **20 cells for forecasting** (19–80 points each) and **17 for
+RUL** (RW17–RW19 cross 1.4 Ah at their 2nd–3rd measurement, so they are not used for RUL). The temperature column is
+the median of the valid temperature samples (one cell has 73% of its samples at a saturated −4095), rounded to 5 °C.
+Protocols differ between sets (charge and discharge both random, random discharge only, skewed current
+distributions), and the time axis is again the index of the reference discharge.
+
+Capacity forecasting (horizon 3, 60 windows, 20 cells, MASE, ratio to the seasonal naive in brackets):
+Chronos-2 1.26 (1.00), Timestral 1.24 (0.98), Granite 1.28 (1.01), seasonal naive 1.27: **the three models alone are
+indistinguishable from "repeat the last value"**. With a law or a prior slope some hybrids do better: Timestral +
+prior slope 1.08 (0.85 [0.74, 0.94]), Granite + linear 1.11 (0.88 [0.77, 1.00]), Granite + exponential 1.13
+(0.89 [0.80, 0.98]). Paired differences to the model alone: Timestral + prior −0.16 [−0.29, −0.06], Granite + linear
+−0.17 [−0.31, −0.05], Granite + exponential −0.16 [−0.31, −0.00]; the five others tested (Chronos-2 and the rest of
+Timestral/Granite hybrids) are not separable from zero. These are 8 comparisons chosen after the fact, without
+multiple-comparison correction: read the three significant ones as suggestive.
+
+RUL (17 cells × 3 origins = 51 predictions, cap 60, reference = line on the last 20 points, RMSE in measurements):
+line 3.5 [2.2, 4.6], Timestral + prior 2.8 (difference −0.67 [−1.36, −0.13]), Timestral + linear 3.0 (−0.46
+[−0.76, −0.14]), Chronos-2 + linear 3.0 (−0.47 [−0.72, −0.12]), Granite + linear 3.4 (not different), Chronos-2 + prior
+5.0 and Granite + prior 6.1 (worse than the line), mean life 9.3, models alone 23.9 (Timestral), 32.5 (Chronos-2),
+41.5 (Granite). Per-cell exact test on the MAE: Timestral + linear better than the line on 9/17 cells (p = 0.018),
+Timestral + prior 11/17 (p = 0.049), Chronos-2 + linear 9/17 (p = 0.095). So with 17 cells a hybrid does beat the
+straight line, but by about **half a measurement of MAE** (2.4 → 1.9–2.0): consistent with the earlier reading
+(the line carries most of the information), now with enough cells to see the small remaining gain.
+
 ## Battery degradation laws (first step towards hybrids)
 
 `src/tsfm_bench/degradation.py` fits four empirical capacity-fade laws per cell (linear, exponential,
@@ -350,6 +380,32 @@ foundation-model-versus-prior difference reaches 0.05; "hybrid vs the foundation
 established gain. In addition, plain RMSE depends on the cap applied to the predicted RUL (the models alone
 often predict "no crossing" = 150): with a cap of 70 the models alone fall from 44–90 to 22–32 and the
 hybrid advantage over the linear law almost disappears (13.4 vs 14.0). Report caps explicitly.
+
+## More datasets
+
+**C-MAPSS FD002–FD004, RUL** (`scripts/run_rul.py --subset FD00X`; FD002 and FD004 have 6 operating regimes, so the
+sensors are standardised per regime, see `normalize_by_condition`). RMSE with the usual cap at 125, 95% bootstrap over
+engines in brackets (`scripts/make_rul_ci.py --subset FD00X --reference gbm`):
+
+| | FD002 (259 engines) | FD003 (100) | FD004 (248) |
+|---|---|---|---|
+| Gradient boosting on sensor windows | 15.0 [13.4, 16.5] | 15.9 [12.7, 19.1] | 16.4 [14.4, 18.3] |
+| Granite PatchTST-FM | 31.7 | 42.2 | 42.9 |
+| Chronos-2 (120M) | 35.9 | 44.5 | 46.9 |
+| Timestral-123M | 43.3 | 48.7 | 52.3 |
+| Constant (mean RUL) | 44.9 | 43.7 | 45.6 |
+
+On every subset all three models are significantly worse than gradient boosting (the interval of the difference never
+includes 0). On FD003 and FD004 they are **no better than predicting a constant** (RMSE 42–52 against 44–46), and their NASA score
+is far worse than gradient boosting. I did not investigate why; the health indicator (a linear combination of
+sensors fitted on the training engines, then forecast and thresholded) is the first suspect, as on FD001.
+
+**FEMTO / PRONOSTIA bearings** (`scripts/prepare_femto.py`, manual download, 17 bearings run to failure, one point
+every ~50 s, target = log RMS of the horizontal vibration, covariates = vertical RMS and horizontal kurtosis; horizon
+10, 51 windows, `configs/tasks/femto_h10.yaml`). MASE: seasonal naive 4.10 [3.20, 5.15], Chronos-2 4.20, Timestral
+4.29, Granite 4.29; the ratio to the naive is 1.03–1.05 with intervals around 1 (paired Chronos-2 − Timestral
+−0.09 [−0.29, +0.13]). The series are very jumpy; **no model beats "repeat the last value"** and the 80% intervals cover
+only 56–61%. The bearing RUL (threshold on this indicator) is not done here; the notebooks explore embeddings + ridge.
 
 ## Fine-tuning: what is known
 

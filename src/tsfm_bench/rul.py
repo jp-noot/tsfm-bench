@@ -37,6 +37,28 @@ def load_cmapss(subset: str, raw_dir: str | Path):
     return read("train"), read("test"), np.loadtxt(raw / f"RUL_{subset}.txt")
 
 
+def normalize_by_condition(train: pd.DataFrame, test: pd.DataFrame, sensors: list[str],
+                           n_conditions: int = 6, seed: int = 0):
+    """Multi-condition subsets (FD002, FD004): cluster the operating settings of the training set
+    (6 regimes) and standardise every sensor with the mean/std of its regime (train statistics).
+
+    Returns copies of (train, test) whose `sensors` columns are normalised per regime.
+    """
+    from sklearn.cluster import KMeans
+
+    ops = ["op1", "op2", "op3"]
+    km = KMeans(n_clusters=n_conditions, n_init=10, random_state=seed).fit(train[ops])
+    tr, te = train.copy(), test.copy()
+    tr["cond"], te["cond"] = km.labels_, km.predict(test[ops])
+    stats = tr.groupby("cond")[sensors].agg(["mean", "std"])
+    for c in sensors:
+        for df in (tr, te):
+            m = df["cond"].map(stats[(c, "mean")])
+            sd = df["cond"].map(stats[(c, "std")]).replace(0, 1.0)
+            df[c] = (df[c] - m) / sd
+    return tr, te
+
+
 def add_rul(df: pd.DataFrame, cap: int = RUL_CAP) -> pd.DataFrame:
     """RUL of the training engines (full run-to-failure trajectories)."""
     out = df.copy()

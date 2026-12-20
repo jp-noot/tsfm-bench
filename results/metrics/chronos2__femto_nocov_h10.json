@@ -1,0 +1,11 @@
+{
+  "model": "chronos2",
+  "task": "femto_nocov_h10",
+  "dataset": "femto_nocov",
+  "mase": 4.276926045826362,
+  "wql": 0.3582489559995193,
+  "coverage80": 0.580392156862745,
+  "n_windows": 51,
+  "horizon": 10,
+  "runtime_s": 2.7037616280140355
+}

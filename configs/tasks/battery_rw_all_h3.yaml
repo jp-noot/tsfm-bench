@@ -1,0 +1,6 @@
+name: battery_rw_all_h3
+dataset: configs/datasets/battery_rw_all.yaml
+horizon: 3             # reference discharges to forecast
+context_length: 512
+n_windows: 3           # the last 9 points of each cell, in 3 disjoint windows (series have 19-80 points)
+season_length: 1
