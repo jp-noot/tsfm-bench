@@ -1,0 +1,7 @@
+# Trend slope learned from other cells of the same condition + timestral for the residual
+name: law_prior_residual
+data: data/processed/battery_nasa_ext.parquet
+base:
+  name: timestral
+  variant: 123M      # 5M, 28M, 123M or 209M
+  device: cpu

@@ -32,7 +32,7 @@ Public data first (NASA C-MAPSS); the same pipeline is meant to run on private d
 | RUL from foundation-model embeddings + regression head (explored in notebooks on C-MAPSS FD001–FD004) | explored, to be ported into `src/` |
 | RUL with censored engines (ordinal, Tobit, discrete-hazard heads) | explored in notebooks, out of scope for the bench |
 | Better forecast-based RUL: HI chosen on a validation split of training engines | todo |
-| NASA Li-ion battery capacity forecasting and RUL, classical protocol | done, see below (7 cells only) |
+| NASA Li-ion battery capacity forecasting and RUL, classical protocol | done, see below (7 cells for RUL, 10 for capacity forecasting) |
 | Battery degradation laws (linear, exponential, double exponential, power) | done, see below |
 | Hybrid law + foundation model on the residual | done (clear gain on RUL); law-as-covariate and learned parameters: next |
 | FEMTO bearings and the SRU virtual-sensor dataset | explored in notebooks, to be ported |
@@ -189,8 +189,8 @@ Data: the NASA PCoE *Li-ion Battery Aging* cells, read from a Kaggle conversion
 (`patrickfleith/nasa-battery-dataset`; NASA's page gives no licence, so nothing is redistributed). One series
 per cell = the discharge capacity (Ah) at each discharge cycle, prepared with `scripts/prepare_battery.py`.
 Only **7 cells** are usable: B0005, B0006, B0007, B0018 (24 °C) and B0042–B0044 (22 °C, after removing an
-invalid block of ~47 cycles with capacity ≈ 0.07 Ah). The 4 °C cells and the small experiments are discarded
-(capacity collapses at the start, or inconsistent values). End of life = first cycle at or below 1.4 Ah
+invalid block of ~47 cycles with capacity ≈ 0.07 Ah). The 4 °C cells B0046–B0048 are added only in the
+extended forecasting set below; the other cells are discarded (25–47 cycles, corrupted start or already under 1.4 Ah). End of life = first cycle at or below 1.4 Ah
 (NASA's criterion for a 2 Ah cell); B0007 never gets there, so it is excluded from the RUL task.
 
 **Capacity forecasting, zero-shot** (horizon 10 cycles, last 40 cycles of each cell in 4 windows, 28 windows;
@@ -206,6 +206,25 @@ brackets: 95% bootstrap over the 7 cells; `scripts/make_ci.py --task configs/tas
 Timestral has the lowest MASE on all 7 cells (paired difference to Chronos-2: −0.47 [−0.63, −0.31]).
 MASE is above 1 for every model because the capacity has regeneration jumps that the in-sample one-step scale
 does not reflect.
+
+**Extended set (10 cells).** Adding the 4 °C cells B0046–B0048 (72 cycles each; they cross 1.4 Ah at cycle 10–17,
+so they are used for capacity forecasting only, not RUL) gives `configs/tasks/battery_nasa_ext_h10.yaml`
+(40 windows, `scripts/prepare_battery.py` writes both parquet files):
+
+| Model | MASE | MASE / seasonal naive |
+|---|---|---|
+| Timestral-123M | 1.89 [1.50, 2.28] | 0.79 [0.65, 1.00] |
+| Granite PatchTST-FM r2 | 2.20 [1.59, 2.88] | 0.92 [0.83, 1.02] |
+| Chronos-2 (120M) | 2.30 [1.92, 2.68] | 0.97 [0.81, 1.21] |
+| Seasonal naive | 2.38 [1.66, 3.15] | 1 |
+| Timestral + prior slope (hybrid) | 1.93 [1.57, 2.24] | 0.81 [0.64, 1.07] |
+
+Timestral stays first, but the picture changes: the paired difference Chronos-2 − Timestral is +0.41
+[+0.28, +0.54], and on the three 4 °C cells **the seasonal naive (last value) beats every foundation model**
+(MASE 1.57–1.81 against 1.78–2.98). These cells have a fast initial drop followed by a plateau with regeneration
+jumps, a regime that is probably very different from the 24 °C cells. The hybrids do no better than the models
+alone here either (prior slope: Timestral 1.93, Chronos-2 2.07, Granite 2.03). With 10 cells, the ranking of
+Chronos-2 vs naive and Granite vs naive is still not separable.
 
 **RUL** (`scripts/run_battery_rul.py`, then `scripts/make_rul_ci.py --subset BATTERY --reference mean_life --cap 0`):
 6 cells × 3 forecast origins (50%, 70%, 85% of the life) = 18 predictions; the RUL is the number of cycles

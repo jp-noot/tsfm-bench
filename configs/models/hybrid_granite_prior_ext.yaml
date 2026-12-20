@@ -1,0 +1,7 @@
+# Trend slope learned from other cells of the same condition + granite_patchtst_fm for the residual
+name: law_prior_residual
+data: data/processed/battery_nasa_ext.parquet
+base:
+  name: granite_patchtst_fm
+  checkpoint: ibm-granite/granite-timeseries-patchtst-fm-r2
+  device: cpu

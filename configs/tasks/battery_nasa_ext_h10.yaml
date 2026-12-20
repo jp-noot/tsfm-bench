@@ -1,0 +1,6 @@
+name: battery_nasa_ext_h10
+dataset: configs/datasets/battery_nasa_ext.yaml
+horizon: 10            # discharge cycles to forecast
+context_length: 512
+n_windows: 4           # the last 40 cycles of each cell, in 4 disjoint windows
+season_length: 1       # no seasonality: time is a cycle number

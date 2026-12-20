@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = (ROOT / "data/raw/BATTERY/datasets/patrickfleith/nasa-battery-dataset/versions/2/"
            "cleaned_dataset/metadata.csv")
 CELLS = ["B0005", "B0006", "B0007", "B0018", "B0042", "B0043", "B0044"]
+EXT_CELLS = CELLS + ["B0046", "B0047", "B0048"]   # + 4 C cells: capacity forecasting only (EOL at cycle 10-17)
 MIN_VALID_CAPACITY = 0.5   # Ah
 EOL_CAPACITY = 1.4         # Ah
 
@@ -36,8 +37,9 @@ if not Path(args.metadata).exists():
 
 m = pd.read_csv(args.metadata)
 m["Capacity"] = pd.to_numeric(m["Capacity"], errors="coerce")
-d = m[(m["type"] == "discharge") & m["battery_id"].isin(CELLS)].sort_values(["battery_id", "uid"])
-d = d[d["Capacity"] >= MIN_VALID_CAPACITY].copy()
+d_all = m[(m["type"] == "discharge") & m["battery_id"].isin(EXT_CELLS)].sort_values(["battery_id", "uid"])
+d_all = d_all[d_all["Capacity"] >= MIN_VALID_CAPACITY].copy()
+d = d_all[d_all["battery_id"].isin(CELLS)].copy()
 d["cycle"] = d.groupby("battery_id").cumcount() + 1
 d["item_id"] = d["battery_id"]
 d["timestamp"] = pd.Timestamp("2000-01-01") + pd.to_timedelta(d["cycle"], unit="D")
@@ -45,6 +47,15 @@ d["target"] = d["Capacity"]
 out = ROOT / "data" / "processed" / "battery_nasa.parquet"
 out.parent.mkdir(parents=True, exist_ok=True)
 d[["item_id", "timestamp", "target", "cycle", "ambient_temperature"]].to_parquet(out)
+
+ext = d_all.copy()
+ext["cycle"] = ext.groupby("battery_id").cumcount() + 1
+ext["item_id"] = ext["battery_id"]
+ext["timestamp"] = pd.Timestamp("2000-01-01") + pd.to_timedelta(ext["cycle"], unit="D")
+ext["target"] = ext["Capacity"]
+ext[["item_id", "timestamp", "target", "cycle", "ambient_temperature"]].to_parquet(
+    ROOT / "data" / "processed" / "battery_nasa_ext.parquet")
+print("also written: battery_nasa_ext.parquet (10 cells, for capacity forecasting only)")
 
 rows = []
 for c, g in d.groupby("battery_id"):
