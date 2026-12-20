@@ -457,6 +457,29 @@ better than a plain ridge here. No variant was tuned on the evaluation bearings 
 3 seeds averaged; the two poolings are both reported). All bearings are run to failure here, so the censoring capability of
 the head is not used on this data set.
 
+**Batteries, ordinal head with real right-censoring** (`scripts/run_battery_or.py`): the same head on the Chronos-2 (small)
+embedding of the capacity prefix, leave-one-cell-out on the 17 RW cells of the RUL table above (51 predictions, RUL cap 60,
+same cells, origins and truth as the line). Eight more cells (RW21-RW28, 10-14 reference discharges, about 45 C) never
+go below 1.4 Ah: they enter the training **only** as right-censored units, which the masked loss can use and a regression
+cannot. RMSE, difference to the line, 95% interval over cells:
+
+| Method | RMSE | vs line |
+|---|---|---|
+| Line (last 20 points) | 3.51 [2.21, 4.61] | |
+| Timestral + prior (best hybrid) | 2.84 | -0.67 [-1.36, -0.13] |
+| Ordinal head, embedding, uncensored cells only | 3.41 | -0.10 [-0.96, +0.90] |
+| Ordinal head, embedding, + 8 censored cells | 3.74 | +0.23 [-0.81, +1.15] |
+| Ridge, embedding | 3.95 | +0.43 [-0.83, +1.81] |
+| Ordinal head, 3 hand-made features (q, q/q1, slope) | 6.05 | +2.54 [+0.73, +4.44] |
+| mean life of the other cells | 9.75 | +6.24 |
+
+Reading: the head on the embedding **matches the line, it does not beat it** (7/17 cells better, p = 0.48), and it is much
+better than the same head on three hand-made features, so the embedding does carry information about the degradation stage.
+**Adding the censored cells did not help** (+0.3 RMSE, within the noise). Two reasons not to conclude that censoring is
+useless: the censored cells are at 45 C whereas the evaluation cells are at 25-35 C (censoring depends on the temperature,
+so it is not independent of the lifetime, as in the course notebook 30), and these cells are short (10-14 points) and still
+far from the end of life, so they only say "RUL > a few points". The hybrid with a prior slope remains the best method here.
+
 ## Fine-tuning: what is known
 
 | Model | Fine-tuning |
