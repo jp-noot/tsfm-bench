@@ -62,6 +62,7 @@ def test_add_rul():
 
 
 def test_ordinal_labels_and_head_recover_a_deterministic_rul():
+    pytest.importorskip("torch")
     import numpy as np
 
     from tsfm_bench.heads import expected_rul, fit_ordinal_head, ordinal_labels
@@ -85,6 +86,7 @@ def test_ordinal_labels_and_head_recover_a_deterministic_rul():
 
 
 def test_ridge_lags_uses_known_future_inputs():
+    pytest.importorskip("scipy")
     from tsfm_bench.models.base import Series
     from tsfm_bench.models.ridge_lags import RidgeLags
 
