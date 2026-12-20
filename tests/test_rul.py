@@ -59,3 +59,26 @@ def test_health_indicator_tracks_life_fraction():
 def test_add_rul():
     df = pd.DataFrame({"unit": [1, 1, 1], "cycle": [1, 2, 3]})
     assert add_rul(df, cap=1)["rul_clip"].tolist() == [1, 1, 0]
+
+
+def test_ordinal_labels_and_head_recover_a_deterministic_rul():
+    import numpy as np
+
+    from tsfm_bench.heads import expected_rul, fit_ordinal_head, ordinal_labels
+
+    hz = np.arange(5, 55, 5)
+    # uncensored unit of length 40 observed at t = 10: failure in 30 points
+    y = ordinal_labels(np.array([10]), np.array([39]), np.array([40]), hz)[0]
+    assert (y[hz < 30] == 0).all() and (y[hz >= 30] == 1).all()
+    # right-censored at c = 20, observed at t = 10: T > 20, so horizons <= 10 are 0, longer ones unknown
+    y = ordinal_labels(np.array([10]), np.array([20]), np.array([np.inf]), hz)[0]
+    assert (y[hz <= 10] == 0).all() and np.isnan(y[hz > 10]).all()
+
+    rng = np.random.default_rng(0)
+    L = 60
+    t = np.arange(1, L + 1)
+    feat = np.stack([t / L + 0.01 * rng.normal(size=L), np.ones(L)], 1)      # the feature encodes the age
+    Y = ordinal_labels(t, np.full(L, L - 1), np.full(L, L), hz)
+    head = fit_ordinal_head(feat, Y, steps=400, weight_decay=0.0)
+    pred = expected_rul(head, feat, hz)
+    assert np.corrcoef(pred, np.minimum(L - t, hz.max()))[0, 1] > 0.9

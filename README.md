@@ -438,6 +438,25 @@ value is rarely reached within 300 points; I did not plot the forecast paths to 
 threshold" is a poor bridge to the RUL on this indicator, whatever the level; next candidates are an ordinal head
 (P(RUL <= h) on embeddings, as in the notebooks) and an onset detector.
 
+**FEMTO, RUL with an ordinal head on embeddings** (`src/tsfm_bench/heads.py`, `scripts/run_femto_or.py`): the idea of
+DAST-OR (PHME 2024): the head predicts P(RUL <= h) for 30 horizons from the frozen Chronos-2 (small) embedding of the
+snapshot at the forecast origin, with a masked cross-entropy (so that censored units could be used), leave-one-bearing-out,
+same 51 origins; errors in seconds. Truth median 3600 s.
+
+| Method | RMSE (s) | difference to the constant (s) |
+|---|---|---|
+| Constant | 3715 [3166, 4256] | 0 |
+| Ordinal head, mean-pooled embedding | 4779 [3602, 5805] | +620 [-104, +2156] |
+| Ordinal head, last-token embedding | 4868 [3739, 6005] | +968 [-23, +2361] |
+| Ridge on the RUL, mean-pooled | 4749 | +781 |
+| Forecast then threshold (all models and the line, previous tables, 50 s per point) | about 9900-10700 | |
+
+The embedding heads are about **twice as good as forecast-then-threshold** (a RUL of 4800 s against about 10000 s), but they
+are not better than the constant: the difference is not separable from zero with 17 bearings, and the ordinal head is not
+better than a plain ridge here. No variant was tuned on the evaluation bearings (default head: 300 steps, weight decay 1e-3,
+3 seeds averaged; the two poolings are both reported). All bearings are run to failure here, so the censoring capability of
+the head is not used on this data set.
+
 ## Fine-tuning: what is known
 
 | Model | Fine-tuning |
