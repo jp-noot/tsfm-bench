@@ -1,0 +1,6 @@
+name: sru_y2_known_h12
+dataset: configs/datasets/sru_y2_known.yaml
+horizon: 12
+context_length: 512
+n_windows: 3
+season_length: 1

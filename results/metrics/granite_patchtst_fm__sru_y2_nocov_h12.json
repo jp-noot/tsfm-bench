@@ -1,0 +1,11 @@
+{
+  "model": "granite_patchtst_fm",
+  "task": "sru_y2_nocov_h12",
+  "dataset": "sru_y2_nocov",
+  "mase": 5.354010635174902,
+  "wql": 0.1944813053387726,
+  "coverage80": 0.7652777777777777,
+  "n_windows": 60,
+  "horizon": 12,
+  "runtime_s": 21.962677921983413
+}

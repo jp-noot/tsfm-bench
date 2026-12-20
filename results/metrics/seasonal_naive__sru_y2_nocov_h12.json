@@ -1,0 +1,11 @@
+{
+  "model": "seasonal_naive",
+  "task": "sru_y2_nocov_h12",
+  "dataset": "sru_y2_nocov",
+  "mase": 7.059048778681887,
+  "wql": 0.24767276706632604,
+  "coverage80": 0.2958333333333333,
+  "n_windows": 60,
+  "horizon": 12,
+  "runtime_s": 0.006962233019294217
+}

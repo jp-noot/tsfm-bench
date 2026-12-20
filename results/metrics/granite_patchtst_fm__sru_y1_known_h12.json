@@ -1,0 +1,11 @@
+{
+  "model": "granite_patchtst_fm",
+  "task": "sru_y1_known_h12",
+  "dataset": "sru_y1_known",
+  "mase": 6.955004599290019,
+  "wql": 0.20572323625942956,
+  "coverage80": 0.7416666666666667,
+  "n_windows": 60,
+  "horizon": 12,
+  "runtime_s": 22.243270905019017
+}

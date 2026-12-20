@@ -1,0 +1,11 @@
+{
+  "model": "chronos2",
+  "task": "sru_y1_nocov_h12",
+  "dataset": "sru_y1_nocov",
+  "mase": 6.99299117158465,
+  "wql": 0.2043544039521014,
+  "coverage80": 0.7597222222222222,
+  "n_windows": 60,
+  "horizon": 12,
+  "runtime_s": 2.8143735789926723
+}

@@ -1,0 +1,11 @@
+{
+  "model": "seasonal_naive",
+  "task": "sru_y1_known_h12",
+  "dataset": "sru_y1_known",
+  "mase": 8.307674044979505,
+  "wql": 0.2712468881784437,
+  "coverage80": 0.30833333333333335,
+  "n_windows": 60,
+  "horizon": 12,
+  "runtime_s": 0.006839652021881193
+}

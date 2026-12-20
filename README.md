@@ -501,6 +501,37 @@ knee), so it predicts the end of life too late. Arrhenius is as good as the clas
 expected with only three temperature classes (25, 30, 35 C); its interest would be on a wider temperature range. The
 regression on (1/T, C0) overfits with 16 training cells. These variants were all run once, with no tuning on the evaluation cells.
 
+### SRU (sulfur recovery unit): forecasting with covariates
+
+`scripts/prepare_sru.py`, `configs/{datasets,tasks}/sru_*`. Fortuna et al. soft-sensor data (OpenML 23515, manual copy in
+`data_extra/sru.csv`, not redistributed): 5 gas / air flows `a1-a5`, outputs `y1` (H2S) and `y2` (SO2), 10,081 steps from a
+single unit. The long series is cut into **20 consecutive blocks of 504 steps**, so the cluster bootstrap is a block bootstrap
+(steps are autocorrelated); each block contributes its last 3 windows of horizon 12 (60 windows). This is **forecasting**,
+not the instantaneous soft sensor of the course notebook 22. Three settings: `nocov`; `past` (a1-a5 known up to the origin:
+what a real forecaster has); `known` (a1-a5 also known over the horizon: the soft-sensor setting, an upper bound for a
+forecaster). Chronos-2 and Timestral use the covariates, Granite ignores them. `ridge_lags` is a classical baseline fitted on
+the 500-step context only (direct ridge on 12 lags of y and of the inputs, alpha chosen on the last quarter of the context).
+MASE ratio to persistence, 95% interval over the 20 blocks:
+
+| | y1 nocov | y1 past | y1 known | y2 nocov | y2 past | y2 known |
+|---|---|---|---|---|---|---|
+| Chronos-2 | 0.84 [0.79, 0.87] | 0.83 [0.77, 0.86] | 0.83 [0.58, 0.96] | 0.79 [0.67, 0.92] | 0.77 [0.64, 0.91] | 0.59 [0.47, 0.72] |
+| Timestral | 0.88 [0.80, 0.91] | 0.88 [0.78, 0.92] | 0.79 [0.58, 0.89] | 0.81 [0.69, 0.92] | 0.73 [0.60, 0.85] | 0.53 [0.39, 0.67] |
+| Granite (no covariates) | 0.84 [0.78, 0.86] | = | = | 0.76 [0.62, 0.89] | = | = |
+| Ridge on lags | 1.00 [0.91, 1.05] | 1.26 [0.99, 1.38] | 1.10 [0.76, 1.25] | 0.85 [0.64, 1.05] | 1.24 [0.69, 1.97] | 0.78 [0.46, 1.22] |
+
+Persistence MASE is large (7-8) because the in-sample one-step differences are tiny (the signal is noisy and slow).
+- All three foundation models beat persistence everywhere (ratio 0.5-0.9), and are indistinguishable from each other without
+  covariates.
+- **Past covariates barely help** (paired MASE change for y2: Chronos-2 -0.19 [-0.48, +0.09], Timestral -0.57 [-1.26, -0.08];
+  y1: not separable from 0 for both): the delays are short relative to what the inputs can say about the *future* of y.
+- **Known future inputs help a lot on y2** (Chronos-2 -1.41 [-2.33, -0.58], Timestral -1.94 [-3.05, -1.05]) and moderately on
+  y1 (Timestral -0.71 [-1.32, -0.02], Chronos-2 not separable). On y2 known, Timestral beats Chronos-2 (paired difference
+  +0.43 [+0.05, +0.77] in favour of Timestral). It is the soft-sensor information, not a forecast one would have in operation.
+- The ridge on 500 steps of context is a weak baseline (overfits with the covariates); it says nothing about the supervised
+  ridge trained on the whole record of notebook 22 (R2 0.61 / 0.81), which uses 8,000 more training steps. No model here was
+  tuned on the test windows. One unit only: no conclusion on other units or other operating periods.
+
 ## Fine-tuning: what is known
 
 | Model | Fine-tuning |

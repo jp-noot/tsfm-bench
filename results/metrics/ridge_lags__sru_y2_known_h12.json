@@ -1,0 +1,11 @@
+{
+  "model": "ridge_lags",
+  "task": "sru_y2_known_h12",
+  "dataset": "sru_y2_known",
+  "mase": 5.49803109838846,
+  "wql": 0.20023525271852124,
+  "coverage80": 0.6611111111111112,
+  "n_windows": 60,
+  "horizon": 12,
+  "runtime_s": 6.343121923011495
+}

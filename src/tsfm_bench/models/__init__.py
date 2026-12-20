@@ -11,6 +11,7 @@ _REGISTRY = {
     "chronos2": ("tsfm_bench.models.chronos2", "Chronos2"),
     "granite_patchtst_fm": ("tsfm_bench.models.granite_patchtst_fm", "GranitePatchTSTFM"),
     "timestral": ("tsfm_bench.models.timestral", "Timestral"),
+    "ridge_lags": ("tsfm_bench.models.ridge_lags", "RidgeLags"),
     "law_residual": ("tsfm_bench.models.law_residual", "LawResidual"),
     "law_covariate": ("tsfm_bench.models.law_residual", "LawCovariate"),
     "law_prior_residual": ("tsfm_bench.models.law_residual", "LawPriorResidual"),

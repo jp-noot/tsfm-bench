@@ -1,0 +1,3 @@
+name: ridge_lags
+n_lags: 12
+alphas: [1.0, 100.0, 1000.0, 10000.0]

@@ -1,0 +1,11 @@
+{
+  "model": "timestral",
+  "task": "sru_y2_nocov_h12",
+  "dataset": "sru_y2_nocov",
+  "mase": 5.706150644717221,
+  "wql": 0.197416600240458,
+  "coverage80": 0.7847222222222222,
+  "n_windows": 60,
+  "horizon": 12,
+  "runtime_s": 3.360992061003344
+}

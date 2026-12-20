@@ -1,0 +1,11 @@
+{
+  "model": "timestral",
+  "task": "sru_y2_past_h12",
+  "dataset": "sru_y2_past",
+  "mase": 5.139590199974998,
+  "wql": 0.15113556536628567,
+  "coverage80": 0.788888888888889,
+  "n_windows": 60,
+  "horizon": 12,
+  "runtime_s": 45.251545756997075
+}

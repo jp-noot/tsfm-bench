@@ -82,3 +82,16 @@ def test_ordinal_labels_and_head_recover_a_deterministic_rul():
     head = fit_ordinal_head(feat, Y, steps=400, weight_decay=0.0)
     pred = expected_rul(head, feat, hz)
     assert np.corrcoef(pred, np.minimum(L - t, hz.max()))[0, 1] > 0.9
+
+
+def test_ridge_lags_uses_known_future_inputs():
+    from tsfm_bench.models.base import Series
+    from tsfm_bench.models.ridge_lags import RidgeLags
+
+    rng = np.random.default_rng(0)
+    a = rng.normal(size=300)
+    y = np.r_[0, 0, a[:-2]] * 2.0            # y_t = 2 a_{t-2}: exactly determined by the inputs
+    T, H = 280, 5
+    s = Series("x", y[:T], 1, known_covariates={"a": a[: T + H]})
+    q = RidgeLags(n_lags=4).predict([s], H, (0.1, 0.5, 0.9))[0]
+    assert np.abs(q[:, 1] - y[T:T + H]).max() < 0.05

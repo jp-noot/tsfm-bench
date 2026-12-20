@@ -1,0 +1,11 @@
+{
+  "model": "chronos2",
+  "task": "sru_y2_past_h12",
+  "dataset": "sru_y2_past",
+  "mase": 5.417477970979504,
+  "wql": 0.19136385362873953,
+  "coverage80": 0.7694444444444445,
+  "n_windows": 60,
+  "horizon": 12,
+  "runtime_s": 16.646028182003647
+}

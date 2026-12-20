@@ -1,0 +1,11 @@
+{
+  "model": "ridge_lags",
+  "task": "sru_y1_nocov_h12",
+  "dataset": "sru_y1_nocov",
+  "mase": 8.329876851063212,
+  "wql": 0.269371973251679,
+  "coverage80": 0.8374999999999999,
+  "n_windows": 60,
+  "horizon": 12,
+  "runtime_s": 2.246787733020028
+}
