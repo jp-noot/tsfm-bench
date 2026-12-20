@@ -2,10 +2,10 @@
   "model": "chronos2+prior",
   "task": "battery_rw_h5",
   "dataset": "battery_rw",
-  "mase": 1.6938870995822004,
-  "wql": 0.03543992978271988,
-  "coverage80": 0.7,
+  "mase": 1.6063603807174098,
+  "wql": 0.034153159349548816,
+  "coverage80": 0.7125,
   "n_windows": 16,
   "horizon": 5,
-  "runtime_s": 0.2513448969984893
+  "runtime_s": 0.26479373598704115
 }

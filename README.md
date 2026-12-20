@@ -237,16 +237,22 @@ cells fall below 1.4 Ah after 23–26 measurements (58 for RW12).
 
 Capacity forecasting (horizon 5, 16 windows, 4 cells; `configs/tasks/battery_rw_h5.yaml`), MASE: seasonal naive
 2.50, Chronos-2 2.18, Granite 2.12, Timestral 2.07 (ratio to naive 0.83 [0.72, 0.95]); hybrids with a law or a
-prior slope help here, e.g. Chronos-2 + prior slope 1.69 (ratio 0.68 [0.55, 0.78]), but with 4 cells none of the
+prior slope help here, e.g. Chronos-2 + prior slope 1.61 (ratio 0.64 [0.47, 0.76]; the prior uses the other cell at the same measured temperature, 35 °C for RW9/RW10 and 25 °C for RW11/RW12), but with 4 cells none of the
 paired differences between a hybrid and its base model is established.
 
 RUL (4 cells × 3 origins = 12 predictions, cap 60, RMSE in measurements, reference = straight line fitted on the
 last 20 points): linear 4.5 [1.5, 7.3], Timestral + linear 3.7, Chronos-2 + linear 3.9, Granite + linear 4.4,
-the prior-slope hybrids 4.6–6.9, Timestral alone 11.1, Chronos-2 alone 21.8, Granite alone 32.8, mean life 13.4.
+the prior-slope hybrids 3.7 (Granite) to 9.2 (Chronos-2), Timestral alone 11.1, Chronos-2 alone 21.8, Granite alone 32.8, mean life 13.4.
 Same reading as for the first set: the models alone are clearly worse than the line (exact test, 4 cells, the
 smallest possible p is 0.125: Chronos-2, Granite and mean life are worse on 4/4 cells), and the
-hybrids are **not distinguishable** from the straight line alone (p 0.4–1.0). Here the degradation is almost
+hybrids are **not distinguishable** from the straight line alone (p 0.6–1.0). Here the degradation is almost
 linear over the forecast range, so a line is already hard to beat.
+
+What the other signals show (current, temperature, throughput between two reference discharges, extracted
+for exploration only, not used by the models): the mean cell temperature differs between cells (about 35 °C for
+RW9/RW10, 26 °C for RW11/RW12), and the cumulative discharged charge at end of life is about 900 Ah for three
+cells (RW12: 1440 Ah). The throughput is almost proportional to the measurement index, so using it as the
+abscissa of the degradation law would change little here.
 
 **RUL** (`scripts/run_battery_rul.py`, then `scripts/make_rul_ci.py --subset BATTERY --reference mean_life --cap 0`):
 6 cells × 3 forecast origins (50%, 70%, 85% of the life) = 18 predictions; the RUL is the number of cycles

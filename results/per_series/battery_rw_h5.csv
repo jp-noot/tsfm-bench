@@ -1,5 +1,5 @@
 series,seasonal_naive,chronos2,timestral,granite_patchtst_fm,timestral+prior,chronos2+prior,granite_patchtst_fm+prior,timestral+exponential,chronos2+exponential,granite_patchtst_fm+exponential,timestral+linear,best
-RW10,2.4528,2.2868,2.4882,2.5811,1.9988,1.6699,2.0399,1.8567,1.5642,1.7931,1.8141,chronos2+exponential
-RW11,3.0554,2.5341,2.2845,2.4377,3.3245,2.4624,2.112,3.4562,2.4584,3.4798,3.4179,granite_patchtst_fm+prior
-RW12,2.2675,1.5385,1.5645,1.4949,1.3385,1.1256,2.0923,1.9818,1.7511,1.5877,1.4462,chronos2+prior
-RW9,2.2026,2.339,1.9518,1.9795,1.5232,1.5178,1.476,1.283,1.6256,1.3897,1.4331,timestral+exponential
+RW10,2.4528,2.2868,2.4882,2.5811,1.8525,1.5545,2.0023,1.8567,1.5642,1.7931,1.8141,chronos2+prior
+RW11,3.0554,2.5341,2.2845,2.4377,2.8748,2.3846,2.2335,3.4562,2.4584,3.4798,3.4179,granite_patchtst_fm+prior
+RW12,2.2675,1.5385,1.5645,1.4949,1.3347,0.8864,1.3075,1.9818,1.7511,1.5877,1.4462,chronos2+prior
+RW9,2.2026,2.339,1.9518,1.9795,1.5221,1.5999,1.3938,1.283,1.6256,1.3897,1.4331,timestral+exponential

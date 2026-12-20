@@ -2,10 +2,10 @@
   "model": "granite_patchtst_fm+prior",
   "task": "battery_rw_h5",
   "dataset": "battery_rw",
-  "mase": 1.9300529191241345,
-  "wql": 0.037800711140389784,
-  "coverage80": 0.7125,
+  "mase": 1.7342453429599203,
+  "wql": 0.03510401565541225,
+  "coverage80": 0.7250000000000001,
   "n_windows": 16,
   "horizon": 5,
-  "runtime_s": 2.1397562499914784
+  "runtime_s": 2.2753142020083033
 }
